@@ -1,0 +1,112 @@
+package live.klukai;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.tacz.guns.client.model.BedrockGunModel;
+import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
+import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
+import com.tacz.guns.util.RenderHelper;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import static live.klukai.ModelData.*;
+
+/** TaCZ 1.2.0-hotfix. The stock skeleton still drives draw, sway, aim and recoil. */
+public final class LiveModel extends BedrockGunModel {
+    private static final class Lazy {
+        static final ModelData DATA=ModelData.load();
+    }
+    private final Playback playback=new Playback();
+    private final Matrix4f base=new Matrix4f();
+    private final Matrix4f[] matrix=new Matrix4f[PARTS];
+    private final Matrix3f[] normal=new Matrix3f[PARTS];
+    private final Vector3f point=new Vector3f(), direction=new Vector3f();
+
+    public LiveModel(BedrockModelPOJO model,BedrockVersion version) {
+        super(model,version);
+        for(int i=0;i<PARTS;i++) {
+            matrix[i]=new Matrix4f();
+            normal[i]=new Matrix3f();
+        }
+    }
+
+    // TaCZ's shorter overloads dispatch to this method. Use the supplied buffer
+    // source for both paths. The accelerated path must not cache moving screen UVs.
+    @Override public void render(PoseStack stack, ItemStack item, ItemDisplayContext context,
+            RenderType type,int light,int overlay,float red,float green,float blue,float alpha,
+            MultiBufferSource buffers) {
+        ModelData data=Lazy.DATA;
+        if (data==null || getRootNode()==null) {
+            super.render(stack,item,context,type,light,overlay,red,green,blue,alpha,buffers);
+            return;
+        }
+        if(buffers==null) buffers=RenderHelper.getBufferSource(context);
+        boolean first=context.m_269069_();
+        playback.update(data,item,first);
+        boolean arms=first && getRenderHand();
+        stack.m_85836_();
+        try {
+            getRootNode().translateAndRotateAndScale(stack);
+            // v3 is +Z forward and +Y up. Fit the muzzle and grip to the
+            // reference socket positions in the HK416A5 skeleton used by HK416D.
+            float scale=1.33f/16;
+            base.set(stack.m_85850_().m_252922_()).translate(0,0,-0.070f)
+                    .scale(scale,-scale,-scale)
+                    .translate(0,7.40f*playback.follow,-1.45f*playback.follow);
+            data.transform(base,playback.pose,ROOT);
+            for(int i=1;i<PARTS;i++) {
+                if(!visible(i,arms)) continue;
+                data.transform(matrix[i].set(base),playback.pose,i);
+                matrix[i].normal(normal[i]);
+            }
+            RenderType current=null;
+            VertexConsumer out=null;
+            for(ModelData.Batch batch:data.batches) {
+                int part=batch.part();
+                if(!visible(part,arms)) continue;
+                if(current!=batch.material()) {
+                    if(current!=null) RenderHelper.endBatch(buffers,current);
+                    current=batch.material();
+                    out=buffers.m_6299_(current);
+                }
+                int channel=batch.channel();
+                draw(out,batch.triangles(),matrix[part],normal[part],
+                     playback.u[channel],playback.v[channel],channel!=0 ? 0xF000F0 : light,
+                     overlay,red,green,blue,alpha);
+            }
+            if(current!=null) RenderHelper.endBatch(buffers,current);
+        } finally {
+            stack.m_85849_();
+        }
+    }
+
+    private boolean visible(int part,boolean arms) {
+        if(part>=LEFT && !arms) return false;
+        if(part==TABLET && playback.pose[part*STRIDE+6]<0.01f) return false;
+        return true;
+    }
+
+    @Override public void renderAccelerated(PoseStack stack, ItemStack item, ItemDisplayContext context,
+            RenderType type,int light,int overlay,MultiBufferSource buffers) {
+        render(stack,item,context,type,light,overlay,1,1,1,1,buffers);
+    }
+
+    private void draw(VertexConsumer out,float[] src,Matrix4f m,Matrix3f n,float du,float dv,
+                      int light,int overlay,float r,float g,float b,float a) {
+        for(int i=0;i<src.length;i+=18) {
+            n.transform(src[i],src[i+1],src[i+2],direction).normalize();
+            for(int j=i+3;j<i+18;j+=5) {
+                m.transformPosition(src[j],src[j+1],src[j+2],point);
+                out.m_5954_(point.x,point.y,point.z,r,g,b,a,src[j+3]+du,src[j+4]+dv,
+                           overlay,light,direction.x,direction.y,direction.z);
+            }
+            // Vanilla entity render types consume QUADS. Close ABC as ABCC.
+            out.m_5954_(point.x,point.y,point.z,r,g,b,a,src[i+16]+du,src[i+17]+dv,
+                       overlay,light,direction.x,direction.y,direction.z);
+        }
+    }
+}

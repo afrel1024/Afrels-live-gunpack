@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:">
+<title>钢铁泪滴 · 动态贴图预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 78% -50%,#35285a,transparent 68%),#101015;color:#f2f1fa;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:5vh auto;padding:20px 30px}header,nav,footer,.controls,figcaption{display:flex;align-items:center;gap:12px}header,footer,figcaption{justify-content:space-between}
+h1{font-size:26px;letter-spacing:1px;margin:0 0 3px}small,output,span{font:13px/1.5 ui-monospace,Consolas,monospace;color:#b4aec9}
+button,label{color:#eae6fa;background:#25232e;border:1px solid #393645;border-radius:8px;padding:9px 16px;cursor:pointer;font:inherit}
+button:hover,label:hover{border-color:#ab91ff}button.active,label{color:#171320;background:#c3afff;border-color:transparent;font-weight:600}
+#drop{margin:35px 0;display:grid;place-content:center;text-align:center;border:1px dashed #625578;background:#1a1822;border-radius:18px;height:40vh;cursor:pointer}
+strong{font-size:20px;margin-bottom:12px}nav{margin:24px 0 16px;flex-wrap:wrap}section{display:grid;grid-template-columns:1.85fr 1fr;gap:16px}
+figure{margin:0;border:1px solid #33303e;border-radius:14px;background:#191820;padding:16px;display:flex;flex-direction:column}
+figcaption{margin-bottom:14px;color:#ddd7ed}aside{display:grid;gap:12px}.frame{background:#0a0910;display:grid;place-items:center;flex:1;border-radius:9px;overflow:hidden}
+canvas{width:100%;height:auto;display:block}#tablet{transition:opacity .08s}#status{width:72px}#statusBox{display:flex;align-items:center;justify-content:space-around;padding:12px;color:#cec1ee}
+.controls{margin:16px 0;padding:12px;background:#1c1b26;border-radius:10px}input[type=range]{flex:1;min-width:50px;accent-color:#c3afff}
+footer{margin-top:18px;flex-wrap:wrap}output{min-width:10em;text-align:right}small{letter-spacing:.3px}#msg{color:#fbb6a9}*[hidden]{display:none!important}
+@media(max-width:740px){main{padding:16px;margin-top:10px}section{grid-template-columns:1fr}button,label{padding:7px 10px}header{flex-wrap:wrap}h1{font-size:22px}aside{grid-template-columns:1fr 1fr}aside figure:first-child{grid-row:span 2}figcaption{flex-wrap:wrap;gap:0}figure{padding:8px}#statusBox{padding:3px}#status{width:45px}output{min-width:8em}}
+</style>
+<main>
+<header><div><h1>钢铁泪滴 · 动态贴图</h1><small>HK416D &nbsp; / &nbsp; TaCZ 1.2.0-hotfix</small></div>
+<label>选择本地 JAR<input id="file" type="file" accept=".jar" hidden></label></header>
+<div id="drop"><strong>把 Klukai Live 的 JAR 拖到这里</strong><span>从 dist 文件夹选择附属模组。文件只在本机读取。</span></div>
+<p id="msg" role="alert"></p>
+<div id="viewer" hidden>
+<nav><button class="active" data-mode="inspect">有弹检视</button><button data-mode="empty">空仓检视</button><button data-mode="reload">换弹</button><button data-mode="shot">射击</button><button data-mode="idle">待机</button></nav>
+<section>
+<figure><figcaption>平板通话<span id="fTablet"></span></figcaption><div class="frame"><canvas id="tablet" width="384" height="256"></canvas><span id="mask">平板已收起</span></div></figure>
+<aside>
+<figure><figcaption>机匣主屏<span id="fMain"></span></figcaption><div class="frame"><canvas id="portrait" width="512" height="256"></canvas></div></figure>
+<figure><figcaption>签名条<span id="fSig"></span></figcaption><div class="frame"><canvas id="signature" width="341" height="85"></canvas></div></figure>
+<figure><figcaption>状态灯<span id="fStatus"></span></figcaption><div id="statusBox" class="frame"><canvas id="status" width="344" height="344"></canvas><div id="state"></div></div></figure>
+</aside>
+</section>
+<div class="controls"><button id="play">暂停</button><input type="range" id="time" min="0" step="0.001" value="0" aria-label="动作进度"><output id="readout"></output></div>
+</div>
+<footer><span>原始图集单帧预览 · 不包含游戏的光照、网格遮挡和镜头</span><span id="loaded">本地读取 · 无网络请求</span></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const durations={inspect:16.86668,empty:5.38338,reload:2.43333,shot:1.5,idle:1.5};
+let images, mode='inspect', time=0, playing=true, last=0, prev=-1, generation=0;
+async function load(file) {
+ if(!file)return;
+ const token=++generation;
+ el('msg').textContent='读取图集…';
+ const maps={}, decoder=new TextDecoder();
+ try {
+  // The local builder writes the original PNG entries without compression.
+  // Look up just these three files. No JAR code is loaded or executed.
+  let pos=0;
+  for(let entries=0;entries<200 && pos+30<file.size;entries++){
+   const h=new DataView(await file.slice(pos,pos+30).arrayBuffer());
+   const u16=i=>h.getUint16(i,true),u32=i=>h.getUint32(i,true);
+   if(u32(0)!==0x04034b50 || u16(6)&8)break;
+   const name=decoder.decode(await file.slice(pos+30,pos+30+u16(26)).arrayBuffer());
+   const start=pos+30+u16(26)+u16(28);
+   pos=start+u32(18);
+   const key=/^assets\/klukailive\/textures\/part_(2|24|25)\.png$/.exec(name)?.[1];
+   if(key && u16(8)===0 && pos<=file.size && u32(18)<96*1024*1024)
+     maps[key]=await createImageBitmap(file.slice(start,pos,'image/png'));
+   if(Object.keys(maps).length===3)break;
+  }
+  if(!maps[2]||!maps[24]||!maps[25])throw Error('请选用 dist 内的 klukai-live-*.jar。');
+  if(token!==generation){Object.values(maps).forEach(x=>x.close());return}
+  if(images)Object.values(images).forEach(x=>x.close());
+  images=maps;el('msg').textContent='';el('loaded').textContent='3 张图集 · 4 个区域';
+  el('viewer').hidden=false;el('drop').hidden=true;select('inspect');
+ }catch(e){Object.values(maps).forEach(x=>x.close());el('msg').textContent='未能读取图集。'+e.message}
+}
+function draw(id,label,img,cols,rows,k,trim=0){
+ const c=el(id),ctx=c.getContext('2d'),w=img.width/cols,h=img.height/rows;
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.drawImage(img,(k%cols+trim)*w,Math.floor(k/cols)*h+1,w*(1-2*trim),h-2,0,0,c.width,c.height);
+ el(label).textContent='第 '+(Math.floor(k/cols)+1)+' 行 · 第 '+(k%cols+1)+' 列';
+}
+function render(){
+ if(!images)return;
+ const cell=Math.floor(time*24)%36;
+ const shot=mode==='shot'&&time<0.6;
+ const lit=shot?72+Math.min(35,Math.floor(time*60)):cell+(mode==='reload'?36:0);
+ const on=mode==='inspect'&&time>=3.5&&time<15.9;
+ const tablet=on?37+Math.min(291,Math.floor((time-3.5)*292/12.4)):-1;
+ const key=[mode,cell,lit,tablet].join(',');
+ if(prev!==key){
+  draw('portrait','fMain',images[2],16,32,cell);
+  draw('signature','fSig',images[25],6,6,cell);
+  draw('status','fStatus',images[24],16,8,lit);
+  el('state').textContent=shot?'射击':mode==='reload'?'换弹':'待机';
+  el('tablet').hidden=!on;el('mask').hidden=on;
+  if(on)draw('tablet','fTablet',images[2],16,32,tablet,.127);
+  else el('fTablet').textContent=mode==='inspect'?'3.50 – 15.90 s':'隐藏';
+  prev=key;
+ }
+ el('time').value=time;
+ el('readout').textContent=time.toFixed(2)+' / '+durations[mode].toFixed(2)+' s';
+}
+function select(name){
+ mode=name;time=mode==='inspect'?3.5:0;last=performance.now();
+ el('time').max=durations[mode];
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+ render();
+}
+function tick(now){
+ if(images&&playing){time=(time+Math.max(0,now-last)/1000)%durations[mode];render()}
+ last=now;requestAnimationFrame(tick);
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>select(b.dataset.mode));
+el('play').onclick=()=>{playing=!playing;el('play').textContent=playing?'暂停':'播放'};
+el('time').oninput=e=>{time=Number(e.target.value);playing=false;el('play').textContent='播放';render()};
+el('drop').onclick=()=>el('file').click();
+el('file').onchange=e=>load(e.target.files[0]);
+window.ondragover=e=>e.preventDefault();
+window.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
+requestAnimationFrame(tick);
+</script>
+</html>
