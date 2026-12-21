@@ -51,12 +51,15 @@ public final class LiveModel extends BedrockGunModel {
         stack.m_85836_();
         try {
             getRootNode().translateAndRotateAndScale(stack);
-            // v3 is +Z forward and +Y up. Fit the muzzle and grip to the
-            // reference socket positions in the HK416A5 skeleton used by HK416D.
+            // Inverse translation of the authored camera in v4 (+Z forward).
+            // TaCZ handles the camera rotation and idle/iron anchors separately.
+            int eye=CAMERA*STRIDE;
             float scale=1.33f/16;
             base.set(stack.m_85850_().m_252922_()).translate(0,0,-0.070f)
                     .scale(scale,-scale,-scale)
-                    .translate(0,7.40f*playback.follow,-1.45f*playback.follow);
+                    .translate(-playback.pose[eye],-playback.pose[eye+1],-playback.pose[eye+2]);
+            if(playback.cant!=0) base.translate(.00108f,3.03051f,0)
+                    .rotateZ(playback.cant).translate(-.00108f,-3.03051f,0);
             data.transform(base,playback.pose,ROOT);
             for(int i=1;i<PARTS;i++) {
                 if(!visible(i,arms)) continue;
@@ -75,7 +78,7 @@ public final class LiveModel extends BedrockGunModel {
                 }
                 int channel=batch.channel();
                 draw(out,batch.triangles(),matrix[part],normal[part],
-                     playback.u[channel],playback.v[channel],channel!=0 ? 0xF000F0 : light,
+                     playback.u[channel],playback.v[channel],channel!=0 || part==RETICLE ? 0xF000F0 : light,
                      overlay,red,green,blue,alpha);
             }
             if(current!=null) RenderHelper.endBatch(buffers,current);
@@ -85,7 +88,10 @@ public final class LiveModel extends BedrockGunModel {
     }
 
     private boolean visible(int part,boolean arms) {
-        if(part>=LEFT && !arms) return false;
+        if(part==CAMERA) return false;
+        if((part==LEFT || part==RIGHT) && !arms) return false;
+        if(part==FILL) return !playback.openOptic;
+        if(part==RETICLE) return playback.openOptic;
         if(part==TABLET && playback.pose[part*STRIDE+6]<0.01f) return false;
         return true;
     }

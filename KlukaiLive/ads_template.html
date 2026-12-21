@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>钢铁泪滴 · 开镜预览</title>
+<style>
+*{box-sizing:border-box}body{background:#0f1015;color:#eeeef7;font:15px system-ui,"Microsoft YaHei",sans-serif;margin:0}main{margin:4vh auto;width:min(960px,94vw)}
+header,nav,section,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:23px;margin:6px 0}small,span,footer{color:#abaec1;font-size:13px}
+canvas{display:block;width:100%;height:auto;margin:20px 0 14px;border-radius:12px;box-shadow:0 12px 40px #07070b50;cursor:pointer}
+output{font:14px Consolas,monospace;color:#d2c1ff}input{flex:1;min-width:80px;accent-color:#b79afe}nav{justify-content:flex-start;margin:16px 0 24px}
+button,select{color:#fff;background:#272834;padding:10px 17px;border:1px solid #383946;border-radius:8px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#b497f6}#play{background:#c6b4ff;color:#181422;font-weight:bold}footer{border-top:1px solid #2a2a34;padding-top:16px}
+</style>
+<main><header><div><small>KLUKAI   /   H416</small><h1>钢铁泪滴 · 开镜预览</h1></div><output id="measure"></output></header>
+<canvas width="960" height="540" title="点击切换开镜和收镜"></canvas>
+<section><span>持枪</span><input id="slider" type="range" min="0" max="30" step="1" value="0" aria-label="开镜进度"><span>瞄准</span><output id="ms"></output></section>
+<nav><button id="play">开镜</button><button id="repeat">循环演示</button>
+<select id="speed" aria-label="播放速度"><option value="1">原速</option><option value=".5">0.5 倍速</option><option value=".25" selected>0.25 倍速</option></select></nav>
+<footer><span>模型离线渲染 · 背景用于对比视野 · 实际游戏还会叠加持枪晃动和动态平滑</span><span>TaCZ 1.2.0-hotfix</span></footer>
+</main>
+<script>
+const frames=/*FRAMES*/[], duration=/*TIME*/240;
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
+let at=0,target=0,loop=false,last=0,wait=0,ready=false;
+const ims=frames.map(f=>{const im=new Image();im.src='data:image/png;base64,'+f[2];return im});
+function poly(color,pts){c.fillStyle=color;c.beginPath();for(const p of pts)c.lineTo(...p);c.closePath();c.fill()}
+function rect(color,...args){c.fillStyle=color;c.fillRect(...args)}
+function scenery(zoom){
+ c.save();c.translate(480,270);c.scale(zoom,zoom);
+ const sky=c.createLinearGradient(0,-270,0,64);sky.addColorStop(0,'#8eacc4');sky.addColorStop(1,'#e7e5d7');
+ rect(sky,-480,-270,960,540);
+ for(let j=0;j<3;j++){
+  const pts=[[-520,120]];
+  for(let x=-520;x<=526;x+=6)pts.push([x,Math.round((-64+j*36+Math.sin(x*.022+j)*21+Math.cos(x*.045-j)*9+Math.sin(x*1.29)*3)/4)*4]);
+  pts.push([530,120]);poly(['#95a8ac','#809596','#637c7b'][j],pts)
+ }
+ rect('#7a8d74',-480,32,960,245);
+ for(let i=-22;i<23;i++){
+  const x=i*23+Math.cos(i*2.7)*9;if(Math.abs(x)<37)continue;
+  const h=29+Math.sin(i*2.2)*16;
+  rect('#364b47',x-2,37-h,4,h);
+  for(let j=0;j<4;j++){let w=(4-j)*h*.105;rect(i%3?'#425e57':'#506b60',x-w,29-(j+1)*h*.25,2*w,h*.31)}
+ }
+ rect('#485661',-20,-26,40,61);rect('#c2c3af',-20,-26,32,61);
+ rect('#714c4a',-24,-30,48,5);rect('#844844',-20,-16,32,4);
+ rect('#49565a',-8,-6,16,12);rect('#99b0b5',-6,-4,12,8);
+ rect('#485661',-22,24,44,11);rect('#485661',-2,-54,2,25);rect('#a84d40',0,-54,10,6);
+ poly('#a7a18b',[[-10,36],[12,36],[-76,270],[-340,270]]);
+ for(let i=0;i<84;i++){let x=470*Math.sin(i*3.13+i*.7),y=45+(i*31)%214;rect('#657c68',x,y,y*.085,3)}
+ c.restore();
+}
+function draw(){
+ if(!ready)return;
+ const i=Math.round(at*30),[f,z]=frames[i];scenery(z);c.drawImage(ims[i],0,0);
+ $('slider').value=i;$('ms').textContent=Math.round(duration*i/30)+' ms';
+ $('measure').textContent='模型视野 '+f.toFixed(1)+'°   ·   世界倍率 '+z.toFixed(2)+'×';
+ $('play').textContent=at>=.999?'收镜':'开镜';$('repeat').textContent=loop?'停止循环':'循环演示';
+}
+function tick(now){
+ const dt=Math.min(60,now-last);last=now;
+ if(ready&&now>=wait){
+  if(at!==target){const step=dt*Number($('speed').value)/duration;
+   at=target>at?Math.min(target,at+step):Math.max(target,at-step);draw();
+   if(at===target)wait=now+920
+  }else if(loop)target=target<.5?1:0
+ }
+ requestAnimationFrame(tick);
+}
+$('play').onclick=canvas.onclick=()=>{loop=false;wait=0;target=at>=.999?0:1;draw()};
+$('repeat').onclick=()=>{loop=!loop;wait=0;if(!loop)target=at;draw()};
+$('slider').oninput=e=>{loop=false;target=at=Number(e.target.value)/30;draw()};
+Promise.all(ims.map(im=>im.decode())).then(()=>{ready=true;draw();requestAnimationFrame(tick)});
+</script></html>

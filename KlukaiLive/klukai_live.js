@@ -1,4 +1,4 @@
-// Klukai Live • Blockbench 5 • uses the display buffers, never the saved UV map.
+// Klukai Live 2 • Blockbench 5 • v3/v4 display buffers and v4 camera preview.
 (function () {
   'use strict';
   const targets = new Set(['body_hd_mesh','body_legacy_mesh','tablet_mesh']);
@@ -9,6 +9,61 @@
   };
   let project, enabled = true, raf = 0, dirty = true, lastScan = 0, flash = -1, call = -1;
   const actions = [], tracks = new Map();
+  let view=null;
+  function releaseView() {
+    if (!view) return;
+    const {p,pos,rot,target,enabled,unlinked,near,fov}=view;
+    view=null;
+    p.controls.enabled=enabled;
+    p.controls.unlinked=unlinked;
+    p.camera.position.copy(pos);
+    p.camera.quaternion.copy(rot);
+    p.controls.target.copy(target);
+    p.camera.near=near;
+    p.setFOV(fov);
+    p.camera.updateProjectionMatrix();
+  }
+  function switchView() {
+    if (view) {releaseView();return;}
+    const bone=Group.all.find(g=>g.name==='camera');
+    const p=Preview.selected;
+    if(!bone?.mesh || !Group.all.some(g=>g.name==='ocular_center') || !p)
+      return Blockbench.showQuickMessage('请先打开钢铁泪滴 v4 工程');
+    if(p.isOrtho)return Blockbench.showQuickMessage('切换至透视视图后再开启第一人称');
+    view={bone,p,owner:Project,pos:p.camera.position.clone(),rot:p.camera.quaternion.clone(),
+      target:p.controls.target.clone(),near:p.camera.near,enabled:p.controls.enabled,
+      unlinked:p.controls.unlinked,fov:p.camera.fov,offset:new THREE.Vector3(),
+      flip:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), Math.PI)};
+    p.controls.unlinked=true;
+    p.controls.enabled=false;
+    p.camera.near=.05;
+    p.camera.updateProjectionMatrix();
+    Blockbench.showQuickMessage('已连接相机，再次点此菜单即可返回自由视角');
+  }
+  function followCamera() {
+    if (!view) return;
+    if(typeof Project==='undefined' || Project!==view.owner || !view.bone.mesh || view.p.isOrtho) {
+      releaseView();return;
+    }
+    const {p,bone,flip,offset}=view;
+    bone.mesh.updateWorldMatrix(true,false);
+    bone.mesh.getWorldPosition(p.camera.position);
+    bone.mesh.getWorldQuaternion(p.camera.quaternion).multiply(flip);
+    p.controls.target.copy(p.camera.position).add(offset.set(0,0,-12).applyQuaternion(p.camera.quaternion));
+    const clip=Modes.animate && Animation.selected;
+    const live=clip && Object.values(clip.animators).find(a=>a.type==='camera'&&a.name==='H416_POV');
+    let fov=60;
+    if(live?.fov?.length && Number.isFinite(live.element?.mesh?.fov)) {
+      fov=live.element.mesh.fov;
+    } else if(clip && ['aim','aim_hold','aim_out'].includes(clip.name)){
+      const r=Timeline.time/clip.length;
+      const a=clip.name==='aim_hold'?1:clip.name==='aim_out'?1-r:r;
+      const t=Math.max(0,Math.min(1,(a-.17)/.83));
+      fov=60-30*(t<.5?4*t*t*t:1-4*(1-t)**3);
+    }
+    if (Math.abs(p.camera.fov-fov)>.0001) p.setFOV(fov);
+    p.camera.updateMatrixWorld();
+  }
   const cell = (frame, nx, ny) => [(frame % nx)/nx, -Math.floor(frame/nx)/ny];
   function offsets(now) {
     const edit = !Modes.animate;
@@ -80,6 +135,7 @@
   }
   function tick() {
     raf=requestAnimationFrame(tick);
+    followCamera();
     if (!enabled) return;
     const active = typeof Project!=='undefined' && Project && Project.view_mode!=='uv' ? Project : null;
     if (active!==project) { restore(); project=active; }
@@ -114,11 +170,12 @@
   }
   BBPlugin.register('klukai_live',{
     title:'Klukai Live · 钢铁泪滴',
-    author:'Klukai Live',icon:'ondemand_video',version:'1.0.0',
-    description:'v3 机匣与平板动态 UV 预览。使用动画时间轴同步检视，保存时保留原始静态帧。',
+    author:'Klukai Live',icon:'ondemand_video',version:'2.0.0',
+    description:'v4 第一人称镜头、开镜及 v3/v4 动态贴图预览。保存时保留静态 UV。',
     variant:'both',min_version:'5.0.0',
     onload() {
       enabled=true;
+      add('camera','钢铁泪滴 · 切换第一人称','videocam',switchView);
       add('toggle','钢铁泪滴 · 开关动态贴图','ondemand_video',()=>{
         enabled=!enabled;
         if (!enabled) restore();
@@ -138,12 +195,13 @@
         for (const track of tracks.values()) for (const mark of track.marks) roles.add(mark[3]);
         Blockbench.showMessageBox({title:'Klukai Live',message:!enabled?'预览已暂停。':
           '识别到 '+roles.size+' / 4 个区域。 '+[...roles].join(' · ')+
-          (roles.size<4?'  请确认当前项目是 klukai-hk416-v3，且使用原始网格和图集。':'')});
+          (roles.size<4?'  请确认当前项目是钢铁泪滴 v3 或 v4，且使用原始网格和图集。':'')});
       });
       raf=requestAnimationFrame(tick);
     },
     onunload() {
       cancelAnimationFrame(raf);
+      releaseView();
       restore();
       for (const action of actions.splice(0)) action.delete();
     }

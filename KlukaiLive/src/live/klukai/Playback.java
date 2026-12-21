@@ -1,6 +1,8 @@
 package live.klukai;
 
 import com.tacz.guns.api.TimelessAPI;
+import com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator;
+import net.minecraft.client.Minecraft;
 import com.tacz.guns.api.client.animation.AnimationController;
 import com.tacz.guns.api.client.animation.ObjectAnimationRunner;
 import com.tacz.guns.api.item.IGun;
@@ -13,12 +15,13 @@ final class Playback {
     private int action;
     private float age, duration, shot;
     private boolean emptyReload;
-    float follow;
+    float cant;
+    boolean openOptic;
 
     private void observe(ObjectAnimationRunner runner) {
         if (runner==null) return;
         if (runner.isTransitioning()) runner=runner.getTransitionTo();
-        if (runner==null || runner.isStopped() || runner.getAnimation()==null) return;
+        if (runner==null || runner.getAnimation()==null || runner.isStopped()) return;
         var clip=runner.getAnimation();
         String name=clip.name;
         if (name==null) return;
@@ -59,7 +62,8 @@ final class Playback {
 
     void update(ModelData data,ItemStack stack,boolean first) {
         action=-1;
-        age=duration=follow=0;
+        age=duration=cant=0;
+        openOptic=false;
         shot=Float.POSITIVE_INFINITY;
         emptyReload=false;
         if (first) {
@@ -82,10 +86,19 @@ final class Playback {
             if (shot<0.095f) travel=Math.max(travel,(float)Math.sin(Math.PI*shot/0.095f));
             pose[BOLT*STRIDE+2]=-1.43f*travel;
         }
-        // Follow the screen during presentation. No camera or player input is changed.
-        if(action==SPECIAL) {
-            follow=smooth((age-3.02f)/1.16f)*smooth((16.33f-age)/1.13f);
+        // TaCZ owns the real aim position and FOV. The renderer adds only a
+        // transient roll and switches lens visibility, without stacking a second zoom.
+        if (first && action<0) {
+            var mc=Minecraft.m_91087_();
+            if (mc.f_91074_!=null) {
+                var operator=IClientPlayerGunOperator.fromLocalPlayer(mc.f_91074_);
+                float p=Math.min(1,Math.max(0,operator.getClientAimingProgress(mc.m_91296_())));
+                float s=(float)Math.sin(Math.PI*p);
+                cant=(float)Math.toRadians(-1.6)*s*s;
+                openOptic=p>=.925f;
+            }
         }
+        for(int k=6;k<9;k++) pose[RETICLE*STRIDE+k]=1;
         int frame=64;
         if (action==SPECIAL && age>=3.5f && age<15.9f) {
             frame=37+Math.min(291,(int)((age-3.5f)*292/12.4f));
