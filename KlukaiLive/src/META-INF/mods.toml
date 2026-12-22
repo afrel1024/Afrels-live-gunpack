@@ -4,7 +4,7 @@ license="Private use. Original artwork and source assets belong to their respect
 
 [[mods]]
 modId="klukailive"
-version="2.0.0"
+version="2.1.0"
 displayName="Klukai Live | 钢铁泪滴"
 displayTest="IGNORE_ALL_VERSION"
 description='''Client renderer for the independent Steel Teardrop H416 gun pack. Requires TaCZ 1.2.0-hotfix.'''

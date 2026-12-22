@@ -1,4 +1,4 @@
-// Klukai Live 2 • Blockbench 5 • v3/v4 display buffers and v4 camera preview.
+// Klukai Live 2 • Blockbench 5 • v3/v4/v5 display buffers and v4 camera preview.
 (function () {
   'use strict';
   const targets = new Set(['body_hd_mesh','body_legacy_mesh','tablet_mesh']);
@@ -28,7 +28,7 @@
     const bone=Group.all.find(g=>g.name==='camera');
     const p=Preview.selected;
     if(!bone?.mesh || !Group.all.some(g=>g.name==='ocular_center') || !p)
-      return Blockbench.showQuickMessage('请先打开钢铁泪滴 v4 工程');
+      return Blockbench.showQuickMessage('请先打开钢铁泪滴 v5 工程');
     if(p.isOrtho)return Blockbench.showQuickMessage('切换至透视视图后再开启第一人称');
     view={bone,p,owner:Project,pos:p.camera.position.clone(),rot:p.camera.quaternion.clone(),
       target:p.controls.target.clone(),near:p.camera.near,enabled:p.controls.enabled,
@@ -55,9 +55,9 @@
     let fov=60;
     if(live?.fov?.length && Number.isFinite(live.element?.mesh?.fov)) {
       fov=live.element.mesh.fov;
-    } else if(clip && ['aim','aim_hold','aim_out'].includes(clip.name)){
+    } else if(clip && ['aim','aim_hold','aim_out','shoot_ads'].includes(clip.name)){
       const r=Timeline.time/clip.length;
-      const a=clip.name==='aim_hold'?1:clip.name==='aim_out'?1-r:r;
+      const a=['aim_hold','shoot_ads'].includes(clip.name)?1:clip.name==='aim_out'?1-r:r;
       const t=Math.max(0,Math.min(1,(a-.17)/.83));
       fov=60-30*(t<.5?4*t*t*t:1-4*(1-t)**3);
     }
@@ -73,12 +73,11 @@
     const reload = /reload/.test(clip);
     const loop = Math.floor(t * 24) % 36;
     const status = (fire ? 72 : reload ? 36 : 0) + loop;
-    // Only 37..328 contain the call. The two near-black separator frames
-    // are intentionally kept. The default preview UV points at frame 64.
+    const v5=typeof Animation!=='undefined' && Animation.all.some(a=>a.name==='shoot_ads');
     const seconds = edit && now >= call && call >= 0 ? now-call :
-        /(^|[.:])inspect_special$/.test(clip) ? t-3.5 : -1;
-    const frame = seconds >= 0 && seconds < 12.4 ?
-      37 + Math.min(291,Math.floor(seconds*292/12.4)) : 64;
+        /(^|[.:])inspect_special$/.test(clip) ? t-(v5?4.16:3.5) : -1;
+    const frame = v5 ? (seconds>=0 && seconds<10 ? Math.min(328,88+Math.floor(seconds*24.1)) : 336) :
+        seconds>=0 && seconds<12.4 ? 37+Math.min(291,Math.floor(seconds*292/12.4)) : 64;
     const tab = cell(frame,16,32), sig = cell(loop,6,6);
     tab[1] += 4/32;
     sig[1] += 4/6;
@@ -170,8 +169,8 @@
   }
   BBPlugin.register('klukai_live',{
     title:'Klukai Live · 钢铁泪滴',
-    author:'Klukai Live',icon:'ondemand_video',version:'2.0.0',
-    description:'v4 第一人称镜头、开镜及 v3/v4 动态贴图预览。保存时保留静态 UV。',
+    author:'Klukai Live',icon:'ondemand_video',version:'2.1.0',
+    description:'v5 第一人称镜头、开镜及 v3/v4/v5 动态贴图预览。保存时保留静态 UV。',
     variant:'both',min_version:'5.0.0',
     onload() {
       enabled=true;
@@ -195,7 +194,7 @@
         for (const track of tracks.values()) for (const mark of track.marks) roles.add(mark[3]);
         Blockbench.showMessageBox({title:'Klukai Live',message:!enabled?'预览已暂停。':
           '识别到 '+roles.size+' / 4 个区域。 '+[...roles].join(' · ')+
-          (roles.size<4?'  请确认当前项目是钢铁泪滴 v3 或 v4，且使用原始网格和图集。':'')});
+          (roles.size<4?'  请确认当前项目是钢铁泪滴 v3、v4 或 v5，且使用原始网格和图集。':'')});
       });
       raf=requestAnimationFrame(tick);
     },

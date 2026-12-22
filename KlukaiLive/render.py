@@ -10,6 +10,31 @@ from numba import njit
 from PIL import Image
 import rig
 from camera_rig import ads_position, ads_fov
+from motion import tablet_frame, fire
+
+
+def clip_near(pt, near=.595):
+    # Clip camera-crossing triangles (particularly long sleeves) before
+    # perspective division. Interpolate UVs in 3D and preserve winding.
+    triangles=pt.reshape(-1,3,5)
+    visible=triangles[:,:,2]>near
+    inside=visible.all(axis=1)
+    mixed=visible.any(axis=1)&~inside
+    if not mixed.any():
+        return triangles[inside].reshape(-1,5)
+    extra=[]
+    for tri in triangles[mixed]:
+        last=tri[-1]
+        poly=[]
+        for point in tri:
+            if (point[2]>near)!=(last[2]>near):
+                poly.append(last+(point-last)*((near-last[2])/(point[2]-last[2])))
+            if point[2]>near:
+                poly.append(point)
+            last=point
+        for j in range(1,len(poly)-1):
+            extra.extend((poly[0],poly[j],poly[j+1]))
+    return np.concatenate((triangles[inside].reshape(-1,5),np.array(extra)),axis=0)
 
 
 @njit
@@ -88,7 +113,7 @@ class Preview:
             self.textures[i]=np.asarray(Image.open(BytesIO(png)).convert("RGBA"))
         return self.textures[i]
 
-    def frame(self,kind='idle',t=0,ads=0,dimensions=(864,486),transparent=False):
+    def frame(self,kind='idle',t=0,ads=0,dimensions=(864,486),transparent=False, shot=None):
         h,w=dimensions[1],dimensions[0]
         out=np.zeros((h,w,4),np.uint8)
         depth=np.zeros((h,w))
@@ -97,7 +122,13 @@ class Preview:
             bg=(np.arange(h)[:,None] < .46*h).astype(np.uint8)
             out[:,:,:3]=np.array([58,72,84],np.uint8)+bg[:,:,None]*np.array([53,59,64],np.uint8)
             out[:,:,3]=255
-        pose=self.clips[{'empty':1,'reload':2}.get(kind,0)][round(self.fps*t)]
+        pose=self.clips[{'empty':1,'reload':2}.get(kind,0)][round(self.fps*t)].copy()
+        if shot is not None:
+            pos,turn=fire(np.array([shot]),ads>=rig.ADS_OPEN)
+            pose[0,:3]=pos[0]
+            pose[0,3:6]=np.radians(turn[0])
+            if 0<shot<.095:
+                pose[3,2]=-1.43*math.sin(math.pi*shot/.095)
         eye=rig.IDLE+pose[9,:3]+ads_position(ads)
         cam=rotation(pose[9,3:6]+[0,0,math.radians(1.6)*math.sin(math.pi*ads)**2])
         focal=h*.5/math.tan(math.radians(ads_fov(ads)/2))
@@ -121,12 +152,22 @@ class Preview:
                 py=h*.5+(side*math.sin(angle)-up*math.cos(angle))*factor
             else:
                 xyz[:]=(xyz-eye) @ cam
+                if xyz[:,2].min()<=.595:
+                    pt=clip_near(pt)
+                    if not len(pt):
+                        continue
+                    xyz=pt[:,:3]
                 z=xyz[:,2].copy()
-                z[z<.595]=-1
                 px=w*.5-xyz[:,0]*focal/z
                 py=h*.5-xyz[:,1]*focal/z
-            if role==4 and 3.5<=t<15.9:
-                f=37+int((t-3.5)*292/12.4)
+            if role in (1,2,3):
+                f=int(t*24)%36
+                if role==3:
+                    f+=72 if shot is not None else 36 if kind=='reload' else 0
+                nx,ny,row={1:(16,32,0),2:(6,6,4),3:(16,8,0)}[role]
+                pt[:,3:5]+=(f%nx/nx,(f//nx-row)/ny)
+            if role==4:
+                f=tablet_frame(t)
                 pt[:,3:5]+=(f%16/16,(f//16-4)/32)
             pt[:,0],pt[:,1],pt[:,2]=px,py,1/z
             pt[:,3:5]/=z[:,None]
@@ -147,7 +188,7 @@ class Preview:
     def sheets(self,folder):
         for name,opts in [('idle',{}),('aim',{'ads':1}),('tablet',{'kind':'special','t':8.3}),
                           ('empty',{'kind':'empty','t':1.3}),('bolt',{'kind':'empty','t':4.03}),
-                          ('aim_mid',{'ads':.55}),('reload',{'kind':'reload','t':.56})]:
+                          ('aim_mid',{'ads':.55}),('reload',{'kind':'reload','t':1.65})]:
             (folder/(name+'.png')).write_bytes(encode(self.frame(**opts)))
 
     def player(self,folder):

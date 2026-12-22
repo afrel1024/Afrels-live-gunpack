@@ -1,0 +1,84 @@
+"""Check the serialized tracks, rendered arrow, and original default pack references."""
+import json
+import hashlib
+from zipfile import ZipFile
+from pathlib import Path
+import numpy as np
+from build import PARTS, OUT, DESKTOP, TARGET, make_curve
+from movies import DIST, load_model
+from render import rotation
+import motion
+import rig
+
+
+def check():
+    game=DESKTOP/'我的世界'/'.minecraft'/'versions'/'鱼潮暗涌'
+    with ZipFile(DIST/OUT) as jar, ZipFile(DIST/rig.GUNPACK) as pack, ZipFile(game/'mods'/TARGET) as stock:
+        assert not jar.testzip() and not pack.testzip()
+        assert not any(n.startswith(('assets/tacz/','data/tacz/')) for n in jar.namelist()+pack.namelist())
+        clips=json.loads(pack.read('assets/klukailive/animations/h416_steel.animation.json'))['animations']
+        stats=json.loads(pack.read('data/klukailive/data/guns/h416_steel_data.json'))
+        assert stats['reload']['feed']['tactical']==1.82
+        assert set(clips['shoot']['bones'])=={'416d_bolt'}
+        assert clips['inspect']['animation_length']==motion.INSPECT_SEC
+        for name,clip in clips.items():
+            if name.startswith('reload'):
+                assert clip['animation_length']==motion.RELOAD_SEC
+                for sec,sound in clip['sound_effects'].items():
+                    assert float(sec)<motion.RELOAD_SEC
+                    path=sound['effect'].split(':')[1]
+                    assert 'assets/tacz/custom/tacz_default_gun/assets/tacz/tacz_sounds/'+path+'.ogg' in stock.namelist(),path
+    p=load_model()
+    for i in [0,2]:
+        t,tracks=motion.motion(i==2)
+        actual=p.clips[i]
+        for name,(pos,turn) in tracks.items():
+            data=actual[:,PARTS.index(name)]
+            if pos is not None:
+                assert np.max(np.abs(pos-data[:,:3]))<.0001,(i,name,'position')
+            assert np.max(np.abs((turn-np.rad2deg(data[:,3:6])+180)%360-180))<.002,(i,name,'angle')
+        assert np.max(np.abs(actual[0,:3,:6]-actual[-1,:3,:6]))<.001
+        assert np.isfinite(actual).all()
+    assert min(p.clips[0][240:925,4,6])==1
+    assert p.clips[2][:,2,1].min()<-8
+    assert p.clips[0][500,4,6]==1 and p.clips[0][980,4,6]<.001
+    assert motion.tablet_frame(4.05)==motion.tablet_frame(14.3)==336
+    print('Pack and 60 Hz pose comparison OK',flush=True)
+
+    model=json.loads((DIST/rig.MODEL).read_bytes())
+    ids={g['uuid']:g['name'] for g in model['groups']+model['elements']}
+    animations={a['name']:a for a in model['animations']}
+    for a in model['animations']:
+        for key,track in a['animators'].items():
+            assert ids[key]==track['name']
+            assert all(0<=k['time']<=a['length']+.000001 for k in track['keyframes'])
+    assert {'aim','aim_out','aim_hold','reload','reload_empty','inspect_special','inspect_empty','shoot','shoot_ads'}<=set(animations)
+    print('BB tracks OK',len(animations))
+    frames=next(a['keyframes'] for a in animations['shoot_ads']['animators'].values() if a['name']=='root')
+    pos=make_curve(frames,'position')
+    turn=make_curve(frames,'rotation')
+    # Numerically test interpolation between authored keys, including full-auto resets.
+    drift=[]
+    for s in np.linspace(0,1,4001):
+        t=s%(60/943) if s<.8 else s-.8
+        delta=rotation(turn(t))@motion.ARROW+pos(t)-motion.ARROW
+        drift.append(np.linalg.norm(delta[:2])/.015)
+    assert max(drift)<1/3
+    print('BB ratio of tip displacement to arrow height',max(drift))
+    # Use the rendered red chevron only. Exclude surrounding brackets and ticks.
+    positions=[]
+    for sec in np.linspace(0,.16,25):
+        f=p.frame(ads=1,shot=sec,dimensions=(1920,1080))[532:575,928:992,:3]
+        y,x=np.where((f[:,:,0]>190)&(f[:,:,1]<120)&(f[:,:,2]<160))
+        positions.append([x.mean(),y.min(),y.max()+1-y.min()])
+    px=np.array(positions)
+    jump=np.ptp(px[:,:2],axis=0)
+    print('1920x1080 chevron height',px[0,2],'px, peak-to-peak bbox tip movement',jump,'px')
+    assert np.linalg.norm(jump)<=px[:,2].min()/3
+    for f in [DIST/rig.GUNPACK,DIST/OUT,DIST/rig.MODEL]:
+        with f.open('rb') as src:
+            print(f.name,hashlib.file_digest(src,'sha256').hexdigest())
+
+
+if __name__=='__main__':
+    check()

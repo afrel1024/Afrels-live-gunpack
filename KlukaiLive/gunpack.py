@@ -1,6 +1,7 @@
 """Generate a self-contained TaCZ gun definition with vanilla dependency references."""
 import json
 import re
+from motion import RELOAD_SEC
 from rig import (VERSION, NS, ID, ADS_TIME, ADS, IDLE, EYE, LENS, ZOOM, FOV, ZOOM_FOV, to_geo)
 
 BASE="assets/tacz/custom/tacz_default_gun/"
@@ -21,7 +22,7 @@ def build_pack(src, v, icons):
                    ads_preset=NS+":h416_steel",model_fov=FOV,zoom_model_fov=ZOOM_FOV,iron_zoom=ZOOM,
                    slot=NS+":gun/slot/h416_steel",hud=NS+":gun/hud/h416_steel")
     display.pop("lod",None)
-    # Only sockets and bones are needed. All actual surfaces use the v4 mesh.
+    # Only sockets and bones are needed. All actual surfaces use the v5 mesh.
     geo=asset("geo_models/gun/hk416a5_geo.json")
     geo0=geo["minecraft:geometry"][0]
     geo0["description"]["identifier"]="geometry.klukailive.h416_steel"
@@ -33,21 +34,28 @@ def build_pack(src, v, icons):
         bones[key]["pivot"]=to_geo(pos)
         bones[key].pop("rotation",None)
     animations=asset("animations/hk416a5.animation.json")
+    # Let the renderer own all visual kick. TaCZ still supplies the fire clock,
+    # gameplay recoil, and the gun's bolt channel, without an additive root kick.
+    shot=animations["animations"]["shoot"]
+    shot["bones"]={"416d_bolt":shot["bones"]["416d_bolt"]}
+    shot["animation_length"]=.16
     tracks={a["name"]:a for a in v["animations"]}
     for name, fields in animations["animations"].items():
         if not name.startswith(("inspect","reload")):
             continue
         key="reload" if name.startswith("reload") else "inspect_empty" if "empty" in name else "inspect_special"
         clip=tracks[key]
-        if key!="reload":
-            length=round(clip["length"],5)
-            fields.clear()
-            fields.update(animation_length=length,bones={"root":{"position":{"0.0":[0,0,0],str(length):[0,0,0]}}})
-        else:
-            length=fields["animation_length"]
-            # v4 already animates the weapon, arms and drum as a single rig.
-            # Leave TaCZ timing and sound events active without a second root rotation.
-            fields["bones"]={"root":{"position":{"0.0":[0,0,0],str(length):[0,0,0]}}}
+        length=round(clip["length"],5)
+        fields.clear()
+        fields.update(animation_length=length,bones={"root":{"position":{"0.0":[0,0,0],str(length):[0,0,0]}}})
+        if key=="reload":
+            fx=[(0,"raise"),(.23,"reload_fast_magout"),(1.42,"reload_magin_01"),
+                (1.77,"reload_magin_v2_01"),(2.09,"reload_end")]
+            if "empty" in name:
+                fx[1]=(.23,"reload_empty_fast_magout")
+                fx[3]=(1.77,"reload_empty_magin_02")
+                fx.insert(4,(1.90,"reload_empty_fast_chamber"))
+            fields["sound_effects"]={str(t):{"effect":"tacz:hk416d/hk416d_"+s} for t,s in fx}
         camera=next(n for n in clip['animators'].values() if n['name']=='camera')
         keys={}
         for k in camera["keyframes"]:
@@ -65,6 +73,8 @@ def build_pack(src, v, icons):
                   "extended_mag_ammo_amount","script","script_param"):
         gun.pop(field,None)
     gun["aim_time"]=ADS_TIME
+    gun["reload"]["feed"].update(tactical=1.82,empty=1.95)
+    gun["reload"]["cooldown"].update(tactical=round(RELOAD_SEC-.15,3),empty=round(RELOAD_SEC-.10,3))
     recipe=data("recipes/gun/hk416d.json")
     recipe["result"]={"type":"gun","id":ID}
     files={"gunpack.meta.json":{"namespace":NS},

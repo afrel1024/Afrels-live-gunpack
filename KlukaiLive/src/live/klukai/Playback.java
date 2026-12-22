@@ -15,7 +15,7 @@ final class Playback {
     private int action;
     private float age, duration, shot;
     private boolean emptyReload;
-    float cant;
+    float cant, lock, kick, rise;
     boolean openOptic;
 
     private void observe(ObjectAnimationRunner runner) {
@@ -62,7 +62,7 @@ final class Playback {
 
     void update(ModelData data,ItemStack stack,boolean first) {
         action=-1;
-        age=duration=cant=0;
+        age=duration=cant=lock=kick=rise=0;
         openOptic=false;
         shot=Float.POSITIVE_INFINITY;
         emptyReload=false;
@@ -82,7 +82,7 @@ final class Playback {
             IGun gun=IGun.getIGunOrNull(stack);
             boolean open=gun!=null && gun.getCurrentAmmoCount(stack)<=0 && !gun.hasBulletInBarrel(stack);
             float travel=open ? 1:0;
-            if (action==RELOAD) travel=emptyReload ? 1-smooth((reloadProgress-0.74f)/0.09f) : 0;
+            if (action==RELOAD) travel=emptyReload ? 1-smooth((reloadProgress*2.40f-1.88f)/.13f) : 0;
             if (shot<0.095f) travel=Math.max(travel,(float)Math.sin(Math.PI*shot/0.095f));
             pose[BOLT*STRIDE+2]=-1.43f*travel;
         }
@@ -96,12 +96,18 @@ final class Playback {
                 float s=(float)Math.sin(Math.PI*p);
                 cant=(float)Math.toRadians(-1.6)*s*s;
                 openOptic=p>=.925f;
+                lock=smooth((p-.925f)/.065f);
+                // Use only the most recent shot. Full auto never sums impulses.
+                if (shot>=0 && shot<.113f) {
+                    kick=smooth(shot/.021f)*smooth((.113f-shot)/.092f);
+                    rise=(float)Math.toRadians(-.48f+.412f*lock)*kick;
+                }
             }
         }
         for(int k=6;k<9;k++) pose[RETICLE*STRIDE+k]=1;
-        int frame=64;
-        if (action==SPECIAL && age>=3.5f && age<15.9f) {
-            frame=37+Math.min(291,(int)((age-3.5f)*292/12.4f));
+        int frame=336;
+        if (action==SPECIAL && age>=4.16f && age<14.16f) {
+            frame=Math.min(328,88+(int)((age-4.16f)*24.1f));
         }
         int loop=(int)Math.floorMod(System.nanoTime()/41_666_667L,36L);
         int state=loop;
