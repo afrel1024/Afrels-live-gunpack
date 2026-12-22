@@ -2,7 +2,7 @@
 
 **Klukai Live 2.3.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-[下载客户端 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.3.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
+[下载客户端 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [下载配套枪包 ZIP](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/Klukai-H416-Steel-2.3.0.zip) · [版本说明](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.3.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
 
 | 空仓检视 | 有弹检视 |
 | --- | --- |
@@ -14,7 +14,7 @@
 
 适配 **Minecraft 1.20.1、Forge 47.4.29、TaCZ 1.2.0-hotfix**。枪械 ID 为 `klukailive:h416_steel`，可与默认 HK416D 同时使用。固定瞄具提供 2.5 倍缩放，镜内有绿色十字和黑色分划。
 
-**完整安装需要两个文件。** v2.3.0 Release 仅提供客户端 JAR。配套枪包请按[构建说明](KlukaiLive/README.md#重建与历史)从 v7 工程生成。GitHub 自动生成的 Source code 压缩包是仓库源码，无法直接作为枪包加载。
+**完整安装需要两个文件。** 请从 [v2.3.0 Release](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.3.0) 下载客户端 JAR 和配套枪包 ZIP。GitHub 自动生成的 Source code 压缩包是仓库源码，无法直接作为枪包加载。
 
 | 文件 | 放入游戏实例中的目录 |
 | --- | --- |

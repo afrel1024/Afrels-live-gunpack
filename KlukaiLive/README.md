@@ -2,7 +2,7 @@
 
 本版适用于 Minecraft 1.20.1、Forge 47.4.29 和 `tacz-forge-1.20.1-1.2.0-hotfix.jar`。TaCZ 枪械 ID 为 `klukailive:h416_steel`。钢铁泪滴有独立的索引、枪械属性、配方、背包图标和显示配置。默认 HK416D 仍然可以单独获取。
 
-[下载客户端 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.3.0) · [生成配套枪包](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
+[下载客户端 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [下载配套枪包 ZIP](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/Klukai-H416-Steel-2.3.0.zip) · [从源码构建](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
 
 ## 在游戏中使用
 
