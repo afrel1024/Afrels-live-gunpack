@@ -51,7 +51,7 @@ public final class LiveModel extends BedrockGunModel {
         stack.m_85836_();
         try {
             getRootNode().translateAndRotateAndScale(stack);
-            // Inverse translation of the authored camera in v5 (+Z forward).
+            // Inverse translation of the authored camera (+Z forward).
             // TaCZ handles the camera rotation and idle/iron anchors separately.
             int eye=CAMERA*STRIDE;
             float scale=1.33f/16;
@@ -67,7 +67,7 @@ public final class LiveModel extends BedrockGunModel {
                 base.translate(px,py,pz-.135f*(1-k)*playback.kick)
                         .rotateX(playback.rise).translate(-px,-py,-pz);
             }
-            // At full ADS pin the red tip (not the reticle's mesh origin)
+            // At full ADS pin the green cross at its actual optical depth
             // after TaCZ applies its own per-shot noise. Offset the entire model
             // in the first-person eye plane, so the optic cannot drift off it.
             if(playback.lock>0) {

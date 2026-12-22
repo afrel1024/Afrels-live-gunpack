@@ -1,4 +1,4 @@
-"""Check the serialized tracks, rendered arrow, and original default pack references."""
+"""Check the serialized tracks, rendered reticle, and original default pack references."""
 import json
 import hashlib
 from zipfile import ZipFile
@@ -72,23 +72,44 @@ def check():
     pos=make_curve(frames,'position')
     turn=make_curve(frames,'rotation')
     # Numerically test interpolation between authored keys, including full-auto resets.
+    cross_height=2*rig.CROSS_HALF*rig.SLOPE*(motion.CROSS[2]-rig.EYE[2])/rig.SIGHT_RADIUS
     drift=[]
     for s in np.linspace(0,1,4001):
         t=s%(60/943) if s<.8 else s-.8
-        delta=rotation(turn(t))@motion.ARROW+pos(t)-motion.ARROW
-        drift.append(np.linalg.norm(delta[:2])/.015)
+        delta=rotation(turn(t))@motion.CROSS+pos(t)-motion.CROSS
+        drift.append(np.linalg.norm(delta[:2])/cross_height)
     assert max(drift)<1/3
-    print('BB ratio of tip displacement to arrow height',max(drift))
-    # Use the rendered red chevron only. Exclude surrounding brackets and ticks.
-    positions=[]
-    for sec in np.linspace(0,.16,25):
-        f=p.frame(ads=1,shot=sec,dimensions=(1920,1080))[532:575,928:992,:3]
-        y,x=np.where((f[:,:,0]>190)&(f[:,:,1]<120)&(f[:,:,2]<160))
-        positions.append([x.mean(),y.min(),y.max()+1-y.min()])
-    px=np.array(positions)
-    jump=np.ptp(px[:,:2],axis=0)
-    print('1920x1080 chevron height',px[0,2],'px, peak-to-peak bbox tip movement',jump,'px')
-    assert np.linalg.norm(jump)<=px[:,2].min()/3
+    print('BB ratio of cross displacement to cross height',max(drift))
+    # Check the actual projected colours, including at the default client size.
+    for w,h in [(854,480),(1280,720),(1920,1080),(2560,1440)]:
+        positions=[]
+        radius=rig.SLOPE*h*.5/np.tan(np.deg2rad(rig.ZOOM_FOV/2))
+        scale=radius/rig.SIGHT_RADIUS
+        for sec in np.linspace(0,.16,25 if h==1080 else 5):
+            f=p.frame(ads=1,shot=sec,dimensions=(w,h))[:,:,:3]
+            cx,cy=w//2,h//2
+            center=f[cy-30:cy+30,cx-30:cx+30]
+            y,x=np.where(np.all(center==rig.SIGHT_COLORS[1],axis=2))
+            assert len(x)>0 and np.ptp(x)==np.ptp(y)
+            assert abs(np.ptp(y)+1-22*scale)<1.1
+            assert np.all(center[29:31,29:31]==rig.SIGHT_COLORS[1])
+            positions.append([x.mean()-29.5,y.mean()-29.5,np.ptp(y)+1])
+            if sec==0:
+                line=np.all(f[cy,cx:cx+int(radius)]==rig.SIGHT_COLORS[0],axis=1)
+                assert line[round(12*scale):round(204*scale)].all()
+                assert abs((np.where(line)[0][-1]+1)/radius-205/290)<.01
+                assert np.all(f[cy-round(.85*radius):cy-round(.1*radius),cx]==rig.SIGHT_COLORS[0])
+                assert np.all(f[cy+round(.1*radius):cy+round(.85*radius),cx]==rig.SIGHT_COLORS[0])
+                if h>=1080:
+                    for yref in [22.5,50]:
+                        digits=f[cy+round((yref-4)*scale):cy+round((yref+4)*scale),
+                                 cx+round(7*scale):cx+round(14*scale)]
+                        assert np.all(digits==rig.SIGHT_COLORS[0],axis=2).sum()>10
+        px=np.array(positions)
+        jump=np.ptp(px[:,:2],axis=0)
+        print(w,h,'cross height',px[0,2],'px, peak-to-peak center drift',jump,'px')
+        assert np.abs(px[:,:2]).max()<=.5
+        assert np.linalg.norm(jump)<=px[:,2].min()/3
     for f in [DIST/rig.GUNPACK,DIST/OUT,DIST/rig.MODEL]:
         with f.open('rb') as src:
             print(f.name,hashlib.file_digest(src,'sha256').hexdigest())

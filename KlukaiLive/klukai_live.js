@@ -1,4 +1,4 @@
-// Klukai Live 2 • Blockbench 5 • v3–v6 display buffers and v4 camera preview.
+// Klukai Live 2 • Blockbench 5 • v3–v7 display buffers and v4 camera preview.
 (function () {
   'use strict';
   const targets = new Set(['body_hd_mesh','body_legacy_mesh','tablet_mesh']);
@@ -28,7 +28,7 @@
     const bone=Group.all.find(g=>g.name==='camera');
     const p=Preview.selected;
     if(!bone?.mesh || !Group.all.some(g=>g.name==='ocular_center') || !p)
-      return Blockbench.showQuickMessage('请先打开钢铁泪滴 v6 工程');
+      return Blockbench.showQuickMessage('请先打开钢铁泪滴 v7 工程');
     if(p.isOrtho)return Blockbench.showQuickMessage('切换至透视视图后再开启第一人称');
     view={bone,p,owner:Project,pos:p.camera.position.clone(),rot:p.camera.quaternion.clone(),
       target:p.controls.target.clone(),near:p.camera.near,enabled:p.controls.enabled,
@@ -169,8 +169,8 @@
   }
   BBPlugin.register('klukai_live',{
     title:'Klukai Live · 钢铁泪滴',
-    author:'Klukai Live',icon:'ondemand_video',version:'2.2.0',
-    description:'v6 第一人称镜头、开镜及 v3–v6 动态贴图预览。保存时保留静态 UV。',
+    author:'Klukai Live',icon:'ondemand_video',version:'2.3.0',
+    description:'v7 第一人称镜头、开镜及 v3–v7 动态贴图预览。保存时保留静态 UV。',
     variant:'both',min_version:'5.0.0',
     onload() {
       enabled=true;
@@ -194,7 +194,7 @@
         for (const track of tracks.values()) for (const mark of track.marks) roles.add(mark[3]);
         Blockbench.showMessageBox({title:'Klukai Live',message:!enabled?'预览已暂停。':
           '识别到 '+roles.size+' / 4 个区域。 '+[...roles].join(' · ')+
-          (roles.size<4?'  请确认当前项目是钢铁泪滴 v3 至 v6，且使用原始网格和图集。':'')});
+          (roles.size<4?'  请确认当前项目是钢铁泪滴 v3 至 v7，且使用原始网格和图集。':'')});
       });
       raf=requestAnimationFrame(tick);
     },

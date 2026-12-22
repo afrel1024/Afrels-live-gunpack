@@ -189,6 +189,8 @@ class Preview:
         for name,opts in [('idle',{}),('aim',{'ads':1}),('tablet',{'kind':'special','t':8.3}),
                           ('empty',{'kind':'empty','t':2.47}),('bolt',{'kind':'empty','t':3.91}),
                           ('aim_mid',{'ads':.55}),('reload',{'kind':'reload','t':1.65})]:
+            if name=='aim':
+                opts['dimensions']=(1920,1080)
             (folder/(name+'.png')).write_bytes(encode(self.frame(**opts)))
 
     def player(self,folder):

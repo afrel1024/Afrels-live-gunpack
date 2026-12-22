@@ -1,4 +1,4 @@
-"""Build the v6 authoring file and the independent Steel Teardrop gun pack."""
+"""Build the v7 authoring file and the independent Steel Teardrop gun pack."""
 import base64
 import copy
 import json
@@ -10,7 +10,7 @@ import zlib
 
 NS = "klukailive"
 ID = NS + ":h416_steel"
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 SCALE = 1.33
 ORIGIN = (0., 7., 6.575-1.12)
 LENS = (.00108, 3.03051, -.17898)
@@ -22,8 +22,8 @@ ZOOM_FOV = 30.
 ZOOM = 2.5
 ADS_TIME = .24
 ADS_OPEN = .925
-MODEL = 'klukai-hk416-v6.bbmodel'
-GUNPACK = 'Klukai-H416-Steel-2.2.0.zip'
+MODEL = 'klukai-hk416-v7.bbmodel'
+GUNPACK = f'Klukai-H416-Steel-{VERSION}.zip'
 ADS = {
     'ads_path': {
         'x': dict(start=0, end=.94, ease='ease_out_sine'),
@@ -157,42 +157,61 @@ def partition(body, shade):
     body['vertices']={k:v for k,v in vs.items() if k in used}
 
 
+# Reference coordinates are offsets from the cross, in a 580 px clear aperture.
+SIGHT_RADIUS = 290.
+CROSS_HALF = 11.
+SIGHT_CENTER = (LENS[0], LENS[1], -.1186)
+SIGHT_COLORS = ((7, 6, 5), (151, 210, 108))
+
+
 def palette():
-    # Three constant colour swatches for the geometry of the reticle.
+    # Each half is solid so nearest and bilinear sampling give the same colour.
     def chunk(tag, body):
         return struct.pack('>I',len(body))+tag+body+struct.pack('>I',zlib.crc32(tag+body))
-    row=b'\0'+bytes([17,13,26,255])*4+bytes([255,82,103,255])*4+bytes([246,213,250,255])*4
-    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',12,4,8,6,0,0,0))+
+    row=b'\0'+b''.join(bytes((*rgb,255))*4 for rgb in SIGHT_COLORS)
+    return (b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',8,4,8,6,0,0,0))+
             chunk(b'IDAT',zlib.compress(row*4))+chunk(b'IEND',b''))
 
 
 def reticle(v, mesh):
     idx=len(v['textures'])
     t=dict(v['textures'][3],name='klukai_reticle.png',id=str(idx),uuid=uid('reticle-palette'),
-           width=12,height=4,uv_width=12,uv_height=4,
+           width=8,height=4,uv_width=8,uv_height=4,
            source='data:image/png;base64,'+base64.b64encode(palette()).decode())
     v['textures'].append(t)
     def bar(x,y,u,w,width,color=0):
+        # +X in the model points left. Keep the labels on the viewer's right.
+        z=SIGHT_CENTER[2] if color else -.118
+        scale=SLOPE*(z-EYE[2])/SIGHT_RADIUS
         length=math.hypot(u-x,w-y)
         dx,dy=-(w-y)*width/(2*length),(u-x)*width/(2*length)
         corners=[(x+dx,y+dy),(u+dx,w+dy),(u-dx,w-dy),(x-dx,y-dy)]
-        poly=[[LENS[0]+a,LENS[1]+b,-.118-.0006*color,2+4*color,2] for a,b in corners]
+        poly=[[LENS[0]-a*scale,LENS[1]-b*scale,z,2+4*color,2] for a,b in corners]
         fan(mesh,poly,idx)
         fan(mesh,poly[::-1],idx)
+
+    # A fine vertical wire above, two shoulders, and a wide post below the 6.
+    # Keep the central strokes visible even in the 854x480 client window.
+    fine=2.12
+    bar(0,-SIGHT_RADIUS,0,50,fine)
+    bar(-47,0,47,0,fine)
     for s in (-1,1):
-        bar(.057*s,0,.212*s,0,.0025)
-        for x in (.083,.11,.137,.164):
-            bar(s*x,-.005,s*x,.005,.0018)
-        bar(0,0,s*.016,-.015,.0055)
-        bar(0,0,s*.016,-.015,.003,1)
-        for i in range(10):
-            a=(i-5)*math.pi/32
-            b=a+math.pi/32
-            bar(s*.037*math.cos(a),.037*math.sin(a),s*.037*math.cos(b),.037*math.sin(b),.0025,1)
-    bar(0,-.207,0,-.035,.002)
-    for i in range(4):
-        y=-.046-i*.018
-        bar(-.014+i*.002,y,.014-i*.002,y,.0018)
+        bar(s*46.5,0,s*205,0,5.6)
+    bar(0,50,0,SIGHT_RADIUS,5.6)
+    for y,half in [(5.5,10.5),(13,8),(22.5,6),(34,5),(50,4)]:
+        bar(-half,y,half,y,1.55)
+
+    # Outline the two small digits as strokes so they also work in Blockbench.
+    def stroke(*pts):
+        for (x,y),(u,w) in zip(pts,pts[1:]):
+            k=.42/math.hypot(u-x,w-y)
+            bar(x-k*(u-x),y-k*(w-y),u+k*(u-x),w+k*(w-y),1.35)
+    stroke((11.2,26),(11.2,19),(7.6,24),(12.5,24))
+    stroke((12,46.8),(10.7,46.4),(9,47.3),(8.1,49.5),(8.1,52.1),
+           (9.3,53.4),(11.2,53.4),(12.3,52.2),(12.3,50.5),(11.2,49.5),
+           (9.6,49.5),(8.1,50.6))
+    bar(-CROSS_HALF,0,CROSS_HALF,0,fine,1)
+    bar(0,-CROSS_HALF,0,CROSS_HALF,fine,1)
 
 
 def optics(v):

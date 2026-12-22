@@ -4,7 +4,7 @@ Coordinates are Blockbench units, with +Z forward and +X screen left.
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.spatial.transform import Rotation as R
-from rig import IDLE, EYE, LENS, FOV, ZOOM_FOV, uid
+from rig import IDLE, EYE, SIGHT_CENTER, FOV, ZOOM_FOV, uid
 from camera_rig import make_v4, track, ads_position
 
 FPS = 60
@@ -16,7 +16,7 @@ LEFT = np.array([.29308445,.60249209,4.28331835])
 RIGHT = np.array([-.63329304,-.02364214,-.72708892])
 MAG = np.array([.01014704,.45310961,2.23960758])
 TAB = np.array([-.00002477,.00027009,-.00007670])
-ARROW = np.array([LENS[0],LENS[1],-.1186])
+CROSS = np.array(SIGHT_CENTER)
 HOLD = [59.03,-37.98,20.71]
 TRIGGER = [123.,12.,108.]
 # In-camera landmark fits, with timing measured from first movement.
@@ -204,7 +204,7 @@ def tablet_frame(sec):
 
 def fire(t, aimed):
     kick=ease(t,0,.021)*ease(t,.113,.021)
-    origin=ARROW if aimed else np.array([0.,1.52,-1.02])
+    origin=CROSS if aimed else np.array([0.,1.52,-1.02])
     xyz=np.zeros((len(t),3))
     xyz[:,0]=kick*(-.068 if aimed else -.48)
     pos=origin-rot(xyz).apply(origin)
@@ -317,9 +317,9 @@ def separate_handle(model):
     attach(model,group(model,'charging_handle',[0,2.155,-.62],root),handle)
 
 
-def make_v6(source):
+def make_v7(source):
     model=make_v4(source)
-    model['name']='klukai-hk416-v6'
+    model['name']='klukai-hk416-v7'
     separate_handle(model)
     ids={o['name']:o['uuid'] for o in model['groups']+model['elements']}
     bank={a['name']:a for a in model['animations']}

@@ -18,7 +18,7 @@ DIST=HERE/'dist'
 
 def load_model():
     with ZipFile(DIST/OUT) as jar:
-        data=jar.read('assets/klukailive/v6.bin')
+        data=jar.read('assets/klukailive/v7.bin')
         p=Preview(data,{'textures':[]})
         for tex in {x[1] for x in p.mesh}:
             png=jar.read(f'assets/klukailive/textures/part_{tex}.png')
@@ -68,7 +68,7 @@ if __name__=='__main__':
     p=load_model()
     for name in sys.argv[1:] or ['reload','fire','inspect','empty']:
         if name=='fire':
-            movie(p,name,60,3.6,(1024,576),shoot)
+            movie(p,name,60,3.6,(1920,1080),shoot)
         elif name=='reload':
             movie(p,name,60,3.20,(1024,640),lambda t:dict(kind='reload',t=max(0,min(RELOAD_SEC,t-.40))))
         elif name=='empty':

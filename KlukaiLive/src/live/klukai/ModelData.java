@@ -29,7 +29,7 @@ final class ModelData {
     }
 
     private ModelData(DataInputStream in) throws IOException {
-        if (in.readInt()!=0x4b4c5636 || in.readInt()!=PARTS) throw new IOException("Invalid Klukai v6 header");
+        if (in.readInt()!=0x4b4c5637 || in.readInt()!=PARTS) throw new IOException("Invalid Klukai v7 header");
         fps=in.readInt();
         pivot=floats(in,PARTS*3);
         for (int i=0;i<clips.length;i++) {
@@ -48,11 +48,11 @@ final class ModelData {
     }
 
     static ModelData load() {
-        try (InputStream src=ModelData.class.getResourceAsStream("/assets/klukailive/v6.bin")) {
-            if (src==null) throw new IOException("Missing /assets/klukailive/v6.bin");
+        try (InputStream src=ModelData.class.getResourceAsStream("/assets/klukailive/v7.bin")) {
+            if (src==null) throw new IOException("Missing /assets/klukailive/v7.bin");
             ModelData data=new ModelData(new DataInputStream(new BufferedInputStream(src,131072)));
             System.getLogger("KlukaiLive").log(System.Logger.Level.INFO,
-                    "Loaded klukailive:h416_steel v6, "+data.batches.length+" mesh batches");
+                    "Loaded klukailive:h416_steel v7, "+data.batches.length+" mesh batches");
             return data;
         } catch (IOException | RuntimeException err) {
             System.getLogger("KlukaiLive").log(System.Logger.Level.ERROR,

@@ -12,7 +12,7 @@ import math
 import os
 from pathlib import Path
 import rig
-from motion import make_v6
+from motion import make_v7
 from gunpack import build_pack
 from render import Preview
 import struct
@@ -26,7 +26,7 @@ DESKTOP = Path.home() / "Desktop"
 TARGET = "tacz-forge-1.20.1-1.2.0-hotfix.jar"
 FORGE = "1.20.1-47.4.29"
 PACK = "assets/tacz/custom/tacz_default_gun/assets/tacz/"
-OUT = "klukai-live-2.2.0-mc1.20.1-tacz1.2.0-hotfix.jar"
+OUT = f"klukai-live-{rig.VERSION}-mc1.20.1-tacz1.2.0-hotfix.jar"
 PARTS = ("root", "body_hd", "magazine", "bolt", "tablet", "lefthand_pos", "righthand_pos", "optic_fill", "reticle", "camera", "charging_handle")
 MESHES = ("", "body_hd_mesh", "magazine_mesh", "bolt_mesh", "tablet_mesh",
           "left_arm_preview", "right_arm_preview", "optic_fill_mesh", "reticle_mesh", "", "charging_handle_mesh")
@@ -98,7 +98,7 @@ def geometry(v):
     def write(fmt, *args):
         dst.write(struct.pack(">" + fmt, *args))
 
-    write("3i", 0x4b4c5636, len(PARTS), FPS)
+    write("3i", 0x4b4c5637, len(PARTS), FPS)
     for name in PARTS:
         write("3f", *groups[name]["origin"])
     for name in CLIPS:
@@ -167,7 +167,7 @@ def main():
     args.add_argument("--instance", default="鱼潮暗涌")
     args.add_argument("--model", type=Path, default=DESKTOP/"klukai-hk416-v3.bbmodel")
     args.add_argument("--tacz", type=Path)
-    args.add_argument("--reuse-v6",action="store_true")
+    args.add_argument("--reuse-v7",action="store_true")
     cfg = args.parse_args()
     tacz = cfg.tacz or cfg.mc/"versions"/cfg.instance/"mods"/TARGET
     dist = HERE/"dist"
@@ -179,10 +179,10 @@ def main():
         print("Compiling Java 17 against", tacz.name, "and Forge", FORGE, flush=True)
         compile_java(cfg.mc/"libraries", tacz, tmp)
         print("Reading", cfg.model.name, flush=True)
-        if cfg.reuse_v6:
+        if cfg.reuse_v7:
             v = json.loads((dist/rig.MODEL).read_bytes())
         else:
-            v = make_v6(json.loads(cfg.model.read_bytes()))
+            v = make_v7(json.loads(cfg.model.read_bytes()))
             (tmp/rig.MODEL).write_bytes(json_data(v))
         data, used = geometry(v)
         metadata = json_data({"pack":{"pack_format":15,"description":"Klukai Live | Steel Teardrop H416 | 1.2.0-hotfix"}})
@@ -194,18 +194,18 @@ def main():
             for path,payload in files.items():
                 pack.writestr(path,payload)
         with ZipFile(tmp/OUT, "w", ZIP_DEFLATED, compresslevel=4) as jar:
-            jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nImplementation-Version: 2.2.0\r\n\r\n")
+            jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\r\nImplementation-Version: {rig.VERSION}\r\n\r\n")
             jar.writestr("pack.mcmeta", metadata)
             jar.write(HERE/"src/META-INF/mods.toml", "META-INF/mods.toml")
             for path in tmp.rglob("*.class"):
                 jar.write(path, path.relative_to(tmp).as_posix())
-            jar.writestr("assets/klukailive/v6.bin", data)
+            jar.writestr("assets/klukailive/v7.bin", data)
             for tex in used:
                 image = base64.b64decode(v["textures"][tex]["source"].split(",",1)[1], validate=True)
                 if image[:8] != b"\x89PNG\r\n\x1a\n":
                     raise ValueError("Texture is not an embedded PNG")
                 jar.writestr(f"assets/klukailive/textures/part_{tex}.png", image, ZIP_STORED)
-        for name in [OUT, rig.GUNPACK, "H416-ADS.html", *([] if cfg.reuse_v6 else [rig.MODEL])]:
+        for name in [OUT, rig.GUNPACK, "H416-ADS.html", *([] if cfg.reuse_v7 else [rig.MODEL])]:
             (tmp/name).replace(dist/name)
             print(name, (dist/name).stat().st_size, "bytes")
         preview_dir = dist/"preview"
