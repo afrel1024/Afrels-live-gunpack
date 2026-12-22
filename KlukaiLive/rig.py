@@ -1,4 +1,4 @@
-"""Build the v5 authoring file and the independent Steel Teardrop gun pack."""
+"""Build the v6 authoring file and the independent Steel Teardrop gun pack."""
 import base64
 import copy
 import json
@@ -10,7 +10,7 @@ import zlib
 
 NS = "klukailive"
 ID = NS + ":h416_steel"
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 SCALE = 1.33
 ORIGIN = (0., 7., 6.575-1.12)
 LENS = (.00108, 3.03051, -.17898)
@@ -22,8 +22,8 @@ ZOOM_FOV = 30.
 ZOOM = 2.5
 ADS_TIME = .24
 ADS_OPEN = .925
-MODEL = 'klukai-hk416-v5.bbmodel'
-GUNPACK = 'Klukai-H416-Steel-2.1.0.zip'
+MODEL = 'klukai-hk416-v6.bbmodel'
+GUNPACK = 'Klukai-H416-Steel-2.2.0.zip'
 ADS = {
     'ads_path': {
         'x': dict(start=0, end=.94, ease='ease_out_sine'),

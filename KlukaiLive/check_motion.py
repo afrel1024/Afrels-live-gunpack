@@ -22,6 +22,8 @@ def check():
         assert set(clips['shoot']['bones'])=={'416d_bolt'}
         assert clips['inspect']['animation_length']==motion.INSPECT_SEC
         for name,clip in clips.items():
+            if name.startswith('inspect_empty'):
+                assert clip['animation_length']==motion.EMPTY_SEC
             if name.startswith('reload'):
                 assert clip['animation_length']==motion.RELOAD_SEC
                 for sec,sound in clip['sound_effects'].items():
@@ -29,16 +31,28 @@ def check():
                     path=sound['effect'].split(':')[1]
                     assert 'assets/tacz/custom/tacz_default_gun/assets/tacz/tacz_sounds/'+path+'.ogg' in stock.namelist(),path
     p=load_model()
-    for i in [0,2]:
-        t,tracks=motion.motion(i==2)
+    for i in [0,1,2]:
+        t,tracks=motion.empty_motion() if i==1 else motion.motion(i==2)
         actual=p.clips[i]
         for name,(pos,turn) in tracks.items():
             data=actual[:,PARTS.index(name)]
             if pos is not None:
                 assert np.max(np.abs(pos-data[:,:3]))<.0001,(i,name,'position')
+            if turn is None:
+                continue
             assert np.max(np.abs((turn-np.rad2deg(data[:,3:6])+180)%360-180))<.002,(i,name,'angle')
         assert np.max(np.abs(actual[0,:3,:6]-actual[-1,:3,:6]))<.001
         assert np.isfinite(actual).all()
+    empty=p.clips[1]
+    handle=PARTS.index('charging_handle')
+    assert sum(len(v)//3 for part,tex,role,v in p.mesh if part==handle)==4342
+    assert all((part==handle)==(tex==6) for part,tex,role,v in p.mesh)
+    assert np.allclose(empty[:,2,:6],0) and empty[:,4,6].max()<.001
+    assert np.allclose(empty[[0,-1],3,2],-1.43)
+    assert np.allclose(empty[[0,-1],handle,2],0)
+    assert np.isclose(empty[235,handle,2],-1.55)
+    assert np.isclose(empty[235,3,2],-1.55)
+    assert not p.clips[0][:,handle,:6].any() and not p.clips[2][:,handle,:6].any()
     assert min(p.clips[0][240:925,4,6])==1
     assert p.clips[2][:,2,1].min()<-8
     assert p.clips[0][500,4,6]==1 and p.clips[0][980,4,6]<.001

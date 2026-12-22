@@ -212,9 +212,115 @@ def fire(t, aimed):
     return pos,xyz
 
 
-def make_v5(source):
+# Empty inspect, source recording 1.20 to 6.40. Align the optic ends, magazine
+# and receiver screen in camera space. Keep the magazine fixed in the well.
+EMPTY_SEC = 5.20
+EMPTY_POSES = [
+    (0,*START),(.035,*START),(.11,-2.03,-3.65,4.13,.12,-.25,2.2),
+    (.24,-2.08,-3.66,4.09,4.5,1.8,2.5),
+    (.33,-2.05,-3.74,4.81,12.4,19.6,6.1),
+    (.42,-1.30,-3.52,5.52,16.18,40.4,12.53),
+    (.51,-1.19,-3.27,6.57,8.4,63.4,9.3),
+    (.60,-1.22,-3.12,7.06,-1.4,72.5,1.7),
+    (.74,-1.22,-3.05,7.10,-1.05,72.8,2.25),
+    (.95,-1.24,-3.03,7.08,-.6,72.7,2.95),
+    (1.09,-1.25,-3.04,7.04,1.1,72.2,5.4),
+    (1.26,-1.12,-3.21,7.14,13.1,68.5,26.7),
+    (1.46,-1.04,-3.28,7.16,17.55,65.65,34.8),
+    (1.76,-1.09,-3.24,7.08,17.25,65.35,35),
+    (1.92,-1.08,-3.23,7.10,16.6,65.2,35.1),
+    (2.08,-1.01,-2.98,6.32,10.2,68.6,31.8),
+    (2.26,-.95,-2.61,5.27,5.4,71.5,28.6),
+    (2.40,-.86,-2.53,5.02,5.48,72.7,29.01),
+    (2.69,-.83,-2.55,5.04,5.7,72.7,29.36),
+    (2.94,-.82,-2.53,5.05,5.9,72.5,29.9),
+    (3.00,-.78,-2.82,5.59,-4.3,61.3,16.9),
+    (3.07,-.66,-3.20,6.54,-22.77,37.52,-6.04),
+    (3.17,-1.475,-2.89,6.40,-28.22,.71,-36.18),
+    (3.25,-2.12,-2.41,7.31,-19.8,-23.7,-62.3),
+    (3.36,-2.13,-2.39,7.39,-18.95,-24.1,-63.6),
+    (3.46,-2.16,-2.41,7.36,-18.6,-24,-63.7),
+    (3.57,-2.18,-2.52,7.29,-18.12,-23.88,-63.2),
+    (3.74,-2.16,-2.47,7.38,-18.06,-23.9,-63.7),
+    (4.04,-2.15,-2.46,7.36,-18.10,-23.97,-63.9),
+    (4.30,-2.14,-2.44,7.35,-18.28,-24.0,-63.95),
+    (4.41,-2.12,-2.46,7.31,-17.35,-22.4,-62.1),
+    (4.53,-2.18,-2.57,7.05,-17.45,-17,-52.9),
+    (4.61,-2.16,-2.71,6.64,-19.22,-11.74,-47.6),
+    (4.76,-2.04,-3.85,5.93,-12.5,3.16,-20.29),
+    (4.90,-1.92,-3.78,4.42,.93,.56,-.3),
+    (5.03,-1.95,-3.65,4.46,-.23,.1,-.12),
+    (5.16,*START),(EMPTY_SEC,*START)]
+# Palm paths are in weapon space. The left hand slides from the foregrip to
+# the front of the magwell, then around the stock to the charging handle.
+EMPTY_LEFT = [
+    (0,*LEFT),(.12,*LEFT),(.26,.69,.65,3.76),(.41,.89,.83,2.92),
+    (.58,.96,.88,2.74),(1.08,.98,.90,2.75),(1.48,1.01,.92,2.71),
+    (1.95,1.03,.89,2.72),(2.40,1,.97,2.77),(2.97,1.01,.96,2.78),
+    (3.07,1.18,.94,2.47),(3.145,1.38,1.46,1.53),
+    (3.22,1.23,1.93,.21),(3.31,.95,2.37,-.47),
+    (3.39,.78,2.40,-.49),(3.52,.69,2.42,-.43),(4.25,.68,2.42,-.43),
+    (4.42,.78,2.38,-.49),(4.53,1.21,2.05,-.55),
+    (4.615,1.72,1.51,-.15),(4.71,1.61,.94,2.08),
+    (4.82,.56,.64,4.05),(4.93,*LEFT),(EMPTY_SEC,*LEFT)]
+EMPTY_RIGHT = [
+    (0,*RIGHT),(.29,*RIGHT),(.57,-.58,.05,-.74),(1.17,-.55,.08,-.74),
+    (1.46,-.38,.33,-.68),(1.85,-.35,.37,-.67),(2.47,-.35,.36,-.67),
+    (2.94,-.36,.36,-.68),(3.07,-.72,.20,.14),(3.24,-.70,.14,.17),
+    (3.54,-.72,.05,.33),(4.42,-.71,.07,.35),(4.64,-.71,.13,.27),
+    (4.76,-.73,.01,-.48),(4.89,*RIGHT),(EMPTY_SEC,*RIGHT)]
+
+
+def empty_motion():
+    t=np.linspace(0,EMPTY_SEC,round(EMPTY_SEC*FPS)+1)
+    block=interpolate(EMPTY_POSES,t)
+    root=block[:,:3]
+    r=rot(block[:,3:])
+    cam=interpolate([(0,0,0,0),(.25,.05,-.08,.05),(.49,.32,-.52,.42),
+        (.77,.13,-.26,.25),(1.62,.02,.14,-.07),(2.3,-.2,.3,-.39),
+        (2.9,-.16,.26,-.24),(3.13,.47,-.3,.74),(3.32,.2,-.24,-.11),
+        (3.55,-.09,.14,.17),(3.8,-.04,.1,.08),(4.35,.02,.07,.1),
+        (4.47,.21,.05,-.13),(4.7,.17,-.19,-.28),(4.92,-.12,.04,.09),
+        (EMPTY_SEC,0,0,0)],t)
+    pull=ease(t,3.415,3.595)*ease(t,4.45,4.31)
+    handle=np.zeros_like(root)
+    handle[:,2]=-1.55*pull
+    bolt=np.zeros_like(root)
+    bolt[:,2]=-1.43+np.minimum(0,handle[:,2]+1.43)
+    left=interpolate(EMPTY_LEFT,t)+handle
+    right=interpolate(EMPTY_RIGHT,t)
+    weight=ease(t,.06,.41)*ease(t,5.09,4.72)
+    la=forearm(r,root+r.apply(left),[4.54,-4.70,1.17],HOLD,weight)
+    ra=forearm(r,root+r.apply(right),[-4.90,-4.41,1.38],TRIGGER,weight)
+    return t,{'root':(root+IDLE,block[:,3:]),'camera':(None,cam),
+              'lefthand_pos':(left-LEFT,la),'righthand_pos':(right-RIGHT,ra),
+              'bolt':(bolt,None),'charging_handle':(handle,None)}
+
+
+def separate_handle(model):
+    # Split by the supplied charging handle material, preserving original
+    # face ids, UV seams and pivot-relative vertex positions.
+    from rig import new_mesh, attach, group
+    idx,=[i for i,t in enumerate(model['textures']) if 'wp_charginghandle_' in t['name']]
+    body=next(e for e in model['elements'] if e['name']=='body_hd_mesh')
+    handle=new_mesh(model,'charging_handle_mesh')
+    handle['origin']=list(body['origin'])
+    handle['faces']={k:f for k,f in body['faces'].items() if f['texture']==idx}
+    if not handle['faces']:
+        raise ValueError('Missing charging handle triangles')
+    body['faces']={k:f for k,f in body['faces'].items() if f['texture']!=idx}
+    for mesh in [handle,body]:
+        used={v for face in mesh['faces'].values() for v in face['vertices']}
+        mesh['vertices']={k:v for k,v in body['vertices'].items() if k in used}
+        assert len(used)==len(mesh['vertices'])
+    root=(model['groups'][0],model['outliner'][0])
+    attach(model,group(model,'charging_handle',[0,2.155,-.62],root),handle)
+
+
+def make_v6(source):
     model=make_v4(source)
-    model['name']='klukai-hk416-v5'
+    model['name']='klukai-hk416-v6'
+    separate_handle(model)
     ids={o['name']:o['uuid'] for o in model['groups']+model['elements']}
     bank={a['name']:a for a in model['animations']}
 
@@ -254,16 +360,10 @@ def make_v5(source):
             steps.extend([(3.66,[1]*3),(15.81,hiding)])
         keys(a,'tablet','scale',steps,True)
 
-    # Preserve the empty inspection's original framing with the closer hip anchor.
-    empty=bank['inspect_empty']
-    shift=np.array([3.25/1.33,6.40625/1.33,(5.455-15.8)/1.33])-IDLE
-    for k in empty['animators'][ids['camera']]['keyframes']:
-        if k['channel']=='position':
-            t=k['time']
-            weight=ease(t,0,.40)*ease(t,empty['length'],empty['length']-.41)
-            pt=k['data_points'][0]
-            for name,amount in zip('xyz',shift):
-                pt[name]=f'{float(pt[name])+amount*weight:.8g}'
+    t,rows=empty_motion()
+    empty=new('inspect_empty',EMPTY_SEC)
+    add_motion(empty,rows,t)
+    defaults(empty)
 
     for reload,names in [(False,['inspect_special']),(True,['reload','reload_empty'])]:
         t,rows=motion(reload)

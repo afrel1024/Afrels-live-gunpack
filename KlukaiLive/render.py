@@ -187,7 +187,7 @@ class Preview:
 
     def sheets(self,folder):
         for name,opts in [('idle',{}),('aim',{'ads':1}),('tablet',{'kind':'special','t':8.3}),
-                          ('empty',{'kind':'empty','t':1.3}),('bolt',{'kind':'empty','t':4.03}),
+                          ('empty',{'kind':'empty','t':2.47}),('bolt',{'kind':'empty','t':3.91}),
                           ('aim_mid',{'ads':.55}),('reload',{'kind':'reload','t':1.65})]:
             (folder/(name+'.png')).write_bytes(encode(self.frame(**opts)))
 

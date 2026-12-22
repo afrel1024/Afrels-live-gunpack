@@ -11,14 +11,14 @@ import numpy as np
 from PIL import Image
 from render import Preview
 from build import OUT, HERE
-from motion import INSPECT_SEC, RELOAD_SEC
+from motion import INSPECT_SEC, RELOAD_SEC, EMPTY_SEC
 
 DIST=HERE/'dist'
 
 
 def load_model():
     with ZipFile(DIST/OUT) as jar:
-        data=jar.read('assets/klukailive/v5.bin')
+        data=jar.read('assets/klukailive/v6.bin')
         p=Preview(data,{'textures':[]})
         for tex in {x[1] for x in p.mesh}:
             png=jar.read(f'assets/klukailive/textures/part_{tex}.png')
@@ -66,10 +66,12 @@ def shoot(t):
 
 if __name__=='__main__':
     p=load_model()
-    for name in sys.argv[1:] or ['reload','fire','inspect']:
+    for name in sys.argv[1:] or ['reload','fire','inspect','empty']:
         if name=='fire':
             movie(p,name,60,3.6,(1024,576),shoot)
         elif name=='reload':
             movie(p,name,60,3.20,(1024,640),lambda t:dict(kind='reload',t=max(0,min(RELOAD_SEC,t-.40))))
+        elif name=='empty':
+            movie(p,name,60,6.0,(1024,576),lambda t:dict(kind='empty',t=max(0,min(EMPTY_SEC,t-.40))))
         elif name=='inspect':
             movie(p,name,30,17.5,(1024,576),lambda t:dict(kind='special',t=max(0,min(INSPECT_SEC,t-.40))))

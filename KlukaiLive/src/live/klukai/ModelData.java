@@ -11,7 +11,7 @@ import org.joml.Matrix4f;
 /** Read-only render data. No game files are generated or read outside our own jar. */
 final class ModelData {
     static final int ROOT=0, BODY=1, MAG=2, BOLT=3, TABLET=4, LEFT=5, RIGHT=6,
-                     FILL=7, RETICLE=8, CAMERA=9, PARTS=10;
+                     FILL=7, RETICLE=8, CAMERA=9, HANDLE=10, PARTS=11;
     static final int SPECIAL=0, EMPTY=1, RELOAD=2;
     static final int STRIDE=9;
     final float[] pivot;
@@ -29,7 +29,7 @@ final class ModelData {
     }
 
     private ModelData(DataInputStream in) throws IOException {
-        if (in.readInt()!=0x4b4c5635 || in.readInt()!=PARTS) throw new IOException("Invalid Klukai v5 header");
+        if (in.readInt()!=0x4b4c5636 || in.readInt()!=PARTS) throw new IOException("Invalid Klukai v6 header");
         fps=in.readInt();
         pivot=floats(in,PARTS*3);
         for (int i=0;i<clips.length;i++) {
@@ -48,11 +48,11 @@ final class ModelData {
     }
 
     static ModelData load() {
-        try (InputStream src=ModelData.class.getResourceAsStream("/assets/klukailive/v5.bin")) {
-            if (src==null) throw new IOException("Missing /assets/klukailive/v5.bin");
+        try (InputStream src=ModelData.class.getResourceAsStream("/assets/klukailive/v6.bin")) {
+            if (src==null) throw new IOException("Missing /assets/klukailive/v6.bin");
             ModelData data=new ModelData(new DataInputStream(new BufferedInputStream(src,131072)));
             System.getLogger("KlukaiLive").log(System.Logger.Level.INFO,
-                    "Loaded klukailive:h416_steel v5, "+data.batches.length+" mesh batches");
+                    "Loaded klukailive:h416_steel v6, "+data.batches.length+" mesh batches");
             return data;
         } catch (IOException | RuntimeException err) {
             System.getLogger("KlukaiLive").log(System.Logger.Level.ERROR,
