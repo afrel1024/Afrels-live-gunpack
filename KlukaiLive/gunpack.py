@@ -84,7 +84,7 @@ def build_pack(src, v, icons):
     root=f"assets/{NS}/"
     for name,obj in {
         "gunpack_info.json":{"version":VERSION,"name":"klukailive.pack.name","desc":"klukailive.pack.desc",
-            "authors":["Klukai Live"],"license":"Local use only. Source artwork belongs to its respective authors.",
+            "authors":["Klukai Live"],"license":"MITNC-1.0 for original code and documentation. Third-party assets retain their respective terms.",
             "logo":NS+":textures/gun/slot/h416_steel.png"},
         "display/guns/h416_steel_display.json":display,
         "ads_presets/h416_steel.json":ADS,

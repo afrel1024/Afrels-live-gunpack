@@ -1,33 +1,56 @@
-# 钢铁泪滴 H416 · Blockbench
+# 钢铁泪滴 · H416
 
-**当前工程为 klukai-hk416-v3.bbmodel**，由 organized-animated-parts-v2 重建。
+**Klukai Live 2.3.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-![机匣和独立平板的网格渲染](preview/screens.png)
+[下载客户端 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.3.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
 
-## 取回工程
-
-下载并解压仓库，或用 Git 克隆，在仓库根目录运行以下命令。恢复只需要 Python 3 标准库。
-
-| 操作 | 命令 |
+| 空仓检视 | 有弹检视 |
 | --- | --- |
-| 取回 v3 | `py restore.py` |
-| 查看版本列表 | `py restore.py --list` |
-| 取回 v2 | `py restore.py klukai-hk416-organized-animated-parts-v2` |
-| 取回所有版本 | `py restore.py --all` |
+| ![侧转枪身展示机匣屏幕](preview/v7-empty.png) | ![左手举起平板进行通话](preview/v7-tablet.png) |
 
-输出在 restored 目录。已有同名文件时会停止。每个版本的清单在 versions 中，objects 中是去重的原始数据片段。恢复时会检查每个片段、整个文件的 SHA-256 和总长度。请从 main 最新版本运行脚本。
+以上为 v7 模型离线渲染。[查看镜内准心](preview/v7-aim.png) · [查看换弹动作](preview/v7-reload.png)
 
-## v3 的改动
+## 在游戏里使用
 
-- 平板的 40 个面使用同一个通话画面。机匣上的 85 个主屏面和 28 个签名条面在两套枪身上分别映射。顶端小图标也固定在单帧。UV 指向内嵌原图的帧，纹理面板会看到完整图集。
-- 默认显示 HD，重叠的 legacy 网格隐藏且关闭导出。
-- 两种检视动作的左右手由原始 GLB 腕部、掌指及肘部轨迹简化。特殊检视左手靠近平板边缘。换弹左手跟随弹匣，右手保持握把。两个 arm_preview 网格仅用于预览，关闭了导出。手部定位组为 lefthand_pos 和 righthand_pos。
-- 这是通用 Blockbench 工程。渲染图为局部网格视图，未运行 TaCZ 客户端。
+适配 **Minecraft 1.20.1、Forge 47.4.29、TaCZ 1.2.0-hotfix**。枪械 ID 为 `klukailive:h416_steel`，可与默认 HK416D 同时使用。固定瞄具提供 2.5 倍缩放，镜内有绿色十字和黑色分划。
 
-![左至右为空仓检视、换弹、特殊检视](preview/arms.png)
+**完整安装需要两个文件。** v2.3.0 Release 仅提供客户端 JAR。配套枪包请按[构建说明](KlukaiLive/README.md#重建与历史)从 v7 工程生成。GitHub 自动生成的 Source code 压缩包是仓库源码，无法直接作为枪包加载。
 
-## 源文件与历史
+| 文件 | 放入游戏实例中的目录 |
+| --- | --- |
+| `klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar` | 客户端的 `mods/` |
+| `Klukai-H416-Steel-2.3.0.zip` | `tacz/`，保持压缩。联机时服务端和客户端都需要安装 |
 
-最早两份是原始整枪与弹匣输入。v2 之后、v3 之前的修图实验存在错误映射，仅作历史记录。legacy-textures 保存早期实验贴图，v3 不引用它们。
+退出游戏后再安装，每个目录只保留对应文件的一个版本。启动后在创造模式搜索「钢铁泪滴」，也可以在 TaCZ 枪械工作台的步枪分类中找到它。弹药类型为 `tacz:556x45`。
 
-tools/build_v3.py 的参数是包含已还原 v2 和 weapon_rif_m4a1_silencer 目录的路径。后者需要本地原始 inspect_special.glb、inspect_empty.glb、weapon_rif_m4a1_silencer.glb。重新构建需要 NumPy 和 SciPy，运行会更新同目录下的 v3。tools/render.py 需要同一路径及 Pillow、Numba。仅取回工程时无须这些工具和 GLB。
+## 恢复 Blockbench 工程
+
+[下载 main 分支](https://github.com/afrel1024/klukai-hk416-history/archive/refs/heads/main.zip)并解压，或克隆仓库。打开仓库根目录，在终端运行以下命令。恢复工程只需 Python 3 标准库。
+
+```powershell
+py restore.py klukai-hk416-v7
+```
+
+输出文件为 `restored/klukai-hk416-v7.bbmodel`。使用 Blockbench 5 时，请先安装 Cameras 并加载 [klukai_live.js](KlukaiLive/klukai_live.js)，再打开工程。按[第一人称预览说明](KlukaiLive/README.md#blockbench-5)查看开镜、开火、换弹和两种检视。
+
+<details>
+<summary>历史版本与文件校验</summary>
+
+| 用途 | 命令 |
+| --- | --- |
+| 列出版本 | `py restore.py --list` |
+| 恢复 v6 | `py restore.py klukai-hk416-v6` |
+| 恢复早期拆件版 | `py restore.py klukai-hk416-organized-animated-parts-v2` |
+| 恢复全部工程 | `py restore.py --all` |
+
+不带参数运行脚本会恢复 v3。脚本根据 [versions](versions/) 中的清单拼接 `objects/` 下的分块，核对每块及完整工程的 SHA-256 和总长度。遇到同名文件时会停止，请先保存编辑稿。
+
+早期贴图实验位于 `legacy-textures/`。如要从拆件版重建 v3，[build_v3.py](tools/build_v3.py) 还需要原始 GLB 文件。直接恢复已存档的版本无需这些文件。
+
+</details>
+
+## 许可与素材
+
+本项目的原创代码和文档采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)，使用 [the-shop/mitnc](https://github.com/the-shop/mitnc/tree/c60939f0d38bcd3368c16680de33d2cf96adb87a) 发布的文本。第 2 节列出了对 Anthropic 及相关主体的限制。
+
+这是非官方玩家项目。第三方模型、纹理、角色美术、原始动画及游戏资源归各自权利人所有，使用和分发这些素材须遵守各自的授权条件。仓库许可证不授予这些素材的再许可权。

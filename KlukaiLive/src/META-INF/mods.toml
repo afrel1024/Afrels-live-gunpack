@@ -1,6 +1,6 @@
 modLoader="javafml"
 loaderVersion="[47,48)"
-license="Private use. Original artwork and source assets belong to their respective authors."
+license="MIT + NO CLAUDE (MITNC-1.0) for original code and documentation. Third-party assets retain their respective terms."
 
 [[mods]]
 modId="klukailive"

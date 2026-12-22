@@ -1,4 +1,4 @@
-"""Generate the private, client-only 1.20.1 TaCZ addon from the user's v3 project.
+"""Build the client-side TaCZ 1.20.1 addon from the v3 or v7 project.
 Only the compile-time annotations library is fetched, in a temporary directory.
 """
 import argparse
@@ -191,12 +191,14 @@ def main():
         preview.sheets(tmp)
         preview.player(tmp)
         with ZipFile(tmp/rig.GUNPACK,"w",ZIP_DEFLATED) as pack:
+            pack.write(HERE/"LICENSE", "LICENSE")
             for path,payload in files.items():
                 pack.writestr(path,payload)
         with ZipFile(tmp/OUT, "w", ZIP_DEFLATED, compresslevel=4) as jar:
             jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\r\nImplementation-Version: {rig.VERSION}\r\n\r\n")
             jar.writestr("pack.mcmeta", metadata)
             jar.write(HERE/"src/META-INF/mods.toml", "META-INF/mods.toml")
+            jar.write(HERE/"LICENSE", "LICENSE")
             for path in tmp.rglob("*.class"):
                 jar.write(path, path.relative_to(tmp).as_posix())
             jar.writestr("assets/klukailive/v7.bin", data)
