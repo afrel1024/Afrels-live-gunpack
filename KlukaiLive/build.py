@@ -1,4 +1,4 @@
-"""Build the client-side TaCZ 1.20.1 addon from the v3 or v7 project.
+"""Build a TaCZ 1.20.1 addon with an embedded gun pack from the v3 or v7 project.
 Only the compile-time annotations library is fetched, in a temporary directory.
 """
 import argparse
@@ -178,7 +178,7 @@ def main():
         tmp = Path(stage)
         print("Compiling Java 17 against", tacz.name, "and Forge", FORGE, flush=True)
         compile_java(cfg.mc/"libraries", tacz, tmp)
-        print("Reading", cfg.model.name, flush=True)
+        print("Reading", rig.MODEL if cfg.reuse_v7 else cfg.model.name, flush=True)
         if cfg.reuse_v7:
             v = json.loads((dist/rig.MODEL).read_bytes())
         else:
@@ -190,15 +190,19 @@ def main():
         files = build_pack(src,v,preview.icons())
         preview.sheets(tmp)
         preview.player(tmp)
-        with ZipFile(tmp/rig.GUNPACK,"w",ZIP_DEFLATED) as pack:
-            pack.write(HERE/"LICENSE", "LICENSE")
-            for path,payload in files.items():
-                pack.writestr(path,payload)
         with ZipFile(tmp/OUT, "w", ZIP_DEFLATED, compresslevel=4) as jar:
             jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\r\nImplementation-Version: {rig.VERSION}\r\n\r\n")
             jar.writestr("pack.mcmeta", metadata)
             jar.write(HERE/"src/META-INF/mods.toml", "META-INF/mods.toml")
             jar.write(HERE/"LICENSE", "LICENSE")
+            # TaCZ looks up the pack directory itself with Class.getResource().
+            files["license.txt"] = (HERE/"LICENSE").read_bytes()
+            folders = {parent for path in files for parent in Path(rig.GUNPACK+path).parents
+                       if parent != Path(".")}
+            for folder in sorted(folders):
+                jar.writestr(folder.as_posix()+"/", b"")
+            for path,payload in files.items():
+                jar.writestr(rig.GUNPACK+path, payload)
             for path in tmp.rglob("*.class"):
                 jar.write(path, path.relative_to(tmp).as_posix())
             jar.writestr("assets/klukailive/v7.bin", data)
@@ -207,7 +211,7 @@ def main():
                 if image[:8] != b"\x89PNG\r\n\x1a\n":
                     raise ValueError("Texture is not an embedded PNG")
                 jar.writestr(f"assets/klukailive/textures/part_{tex}.png", image, ZIP_STORED)
-        for name in [OUT, rig.GUNPACK, "H416-ADS.html", *([] if cfg.reuse_v7 else [rig.MODEL])]:
+        for name in [OUT, "H416-ADS.html", *([] if cfg.reuse_v7 else [rig.MODEL])]:
             (tmp/name).replace(dist/name)
             print(name, (dist/name).stat().st_size, "bytes")
         preview_dir = dist/"preview"

@@ -1,8 +1,8 @@
 # 钢铁泪滴 · H416
 
-**Klukai Live 2.3.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
+**Klukai Live 2.4.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-[下载客户端 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [下载配套枪包 ZIP](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/Klukai-H416-Steel-2.3.0.zip) · [版本说明](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.3.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.4.0/klukai-live-2.4.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.4.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
 
 | 空仓检视 | 有弹检视 |
 | --- | --- |
@@ -14,14 +14,13 @@
 
 适配 **Minecraft 1.20.1、Forge 47.4.29、TaCZ 1.2.0-hotfix**。枪械 ID 为 `klukailive:h416_steel`，可与默认 HK416D 同时使用。固定瞄具提供 2.5 倍缩放，镜内有绿色十字和黑色分划。
 
-**完整安装需要两个文件。** 请从 [v2.3.0 Release](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.3.0) 下载客户端 JAR 和配套枪包 ZIP。GitHub 自动生成的 Source code 压缩包是仓库源码，无法直接作为枪包加载。
+1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 Klukai Live JAR 和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
+2. 将 [Klukai Live 2.4.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.4.0/klukai-live-2.4.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
-| 文件 | 放入游戏实例中的目录 |
-| --- | --- |
-| `klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar` | 客户端的 `mods/` |
-| `Klukai-H416-Steel-2.3.0.zip` | `tacz/`，保持压缩。联机时服务端和客户端都需要安装 |
+如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。
 
-退出游戏后再安装，每个目录只保留对应文件的一个版本。启动后在创造模式搜索「钢铁泪滴」，也可以在 TaCZ 枪械工作台的步枪分类中找到它。弹药类型为 `tacz:556x45`。
+弹药类型为 `tacz:556x45`。GitHub 的 Source code 压缩包用于查看源码。
 
 ## 恢复 Blockbench 工程
 

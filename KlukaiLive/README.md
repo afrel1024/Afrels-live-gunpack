@@ -1,23 +1,20 @@
-# 钢铁泪滴 · H416 ｜ Klukai Live 2.3.0
+# 钢铁泪滴 · H416 ｜ Klukai Live 2.4.0
 
 本版适用于 Minecraft 1.20.1、Forge 47.4.29 和 `tacz-forge-1.20.1-1.2.0-hotfix.jar`。TaCZ 枪械 ID 为 `klukailive:h416_steel`。钢铁泪滴有独立的索引、枪械属性、配方、背包图标和显示配置。默认 HK416D 仍然可以单独获取。
 
-[下载客户端 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [下载配套枪包 ZIP](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.3.0/Klukai-H416-Steel-2.3.0.zip) · [从源码构建](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.4.0/klukai-live-2.4.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
 
 ## 在游戏中使用
 
-退出游戏，把下表中的两个文件放到同一实例，然后启动游戏。进入创造模式后搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类里找到它。已有的普通 HK416D 会继续保留原有外观。
+1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 Klukai Live JAR 和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
+2. 将 [Klukai Live 2.4.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.4.0/klukai-live-2.4.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
-| 文件 | 相对于实例根目录的安装位置 | 用途 |
-|---|---|---|
-| `Klukai-H416-Steel-2.3.0.zip` | `tacz/`，保持压缩 | 提供独立枪械、配方、视角和动作配置 |
-| `klukai-live-2.3.0-mc1.20.1-tacz1.2.0-hotfix.jar` | `mods/` | 在客户端绘制网格、手臂、动态屏幕和准星 |
-
-手动安装时先退出游戏。保留原版 TaCZ 和默认枪包。请勿混用旧版 Klukai Live 1.x 或旧的 HK416D 覆盖资源包。联机时服务器和客户端都需要相同的枪包，渲染 JAR 安装在客户端。卸载前请先处理存档中的这把枪。
+如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。
 
 - 工作台配方沿用 HK416D，消耗 64 个铁锭、16 个金锭和 8 个石英。弹药是 `tacz:556x45`。外观为弹鼓，容量沿用默认 30 发。
 - 镜具和其他外观配件固定。装弹时检视可看到平板通话，完全空仓时检视可看到枪机动作。射击、换弹和两个检视动作均保留简化手臂。
-- 查错时在 `logs/latest.log` 搜索 `Klukai Live registered` 和 `Loaded klukailive:h416_steel v7`。前者表示模型类型已注册，后者表示已读取网格。如果列表里没有新枪，请先核对 ZIP 所在实例、枪包路径以及是否启用。如果看到 `Model unavailable`，请核对 JAR 和 TaCZ 版本。
+- 查错时在 `logs/latest.log` 搜索 `Klukai Live registered` 和 `Loaded klukailive:h416_steel v7`。前者表示模型类型已注册，后者表示已读取网格。如果列表里没有新枪，请先核对释放目录中是否存在 `gunpack.meta.json`，以及枪包是否已启用。如果看到 `Model unavailable`，请核对 JAR 和 TaCZ 版本。
 
 ## 按参考视频调整的动作
 
@@ -58,7 +55,7 @@ Copy-Item -LiteralPath .\restored\klukai-hk416-v7.bbmodel -Destination .\KlukaiL
 py -B .\KlukaiLive\build.py --reuse-v7 --mc "D:\Minecraft\.minecraft" --instance "我的实例"
 ```
 
-构建器会在 `KlukaiLive/dist/` 中输出 JAR 和枪包 ZIP。`--mc` 指向含 `libraries/` 和 `versions/` 的目录。默认从 `versions/<实例名>/mods/` 读取 TaCZ，也可用 `--tacz` 指定它的完整路径。
+构建器会在 `KlukaiLive/dist/` 中输出带内置枪包的 JAR。`--mc` 指向含 `libraries/` 和 `versions/` 的目录。默认从 `versions/<实例名>/mods/` 读取 TaCZ，也可用 `--tacz` 指定它的完整路径。
 
 维护旧工程时，可在本目录执行 `python -B build.py` 由桌面的 v3 重建。若要使用现有的 v7，将它放在 `dist/klukai-hk416-v7.bbmodel` 并使用 `python -B build.py --reuse-v7`。该选项保留现有工程。游戏里的开镜曲线和定位点仍取自 `rig.py`，修改时请同步。构建可选 `--mc`、`--instance`、`--model`、`--tacz`，输出到 `dist`，不会自动安装。
 

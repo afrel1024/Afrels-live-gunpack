@@ -1,5 +1,6 @@
 package live.klukai;
 
+import com.tacz.guns.api.resource.ResourceManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -7,6 +8,8 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 @Mod("klukailive")
 public final class KlukaiLive {
     public KlukaiLive() {
+        // TaCZ exports registered directories before scanning gun packs on both sides.
+        ResourceManager.registerExportResource(KlukaiLive.class, "/assets/klukailive/custom/klukai_h416_steel");
         // Register before TaCZ constructs display instances during resource reload.
         if (FMLEnvironment.dist == Dist.CLIENT) Client.register();
     }

@@ -10,7 +10,7 @@ import zlib
 
 NS = "klukailive"
 ID = NS + ":h416_steel"
-VERSION = "2.3.0"
+VERSION = "2.4.0"
 SCALE = 1.33
 ORIGIN = (0., 7., 6.575-1.12)
 LENS = (.00108, 3.03051, -.17898)
@@ -23,7 +23,7 @@ ZOOM = 2.5
 ADS_TIME = .24
 ADS_OPEN = .925
 MODEL = 'klukai-hk416-v7.bbmodel'
-GUNPACK = f'Klukai-H416-Steel-{VERSION}.zip'
+GUNPACK = 'assets/klukailive/custom/klukai_h416_steel/'
 ADS = {
     'ads_path': {
         'x': dict(start=0, end=.94, ease='ease_out_sine'),

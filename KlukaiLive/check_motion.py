@@ -13,11 +13,18 @@ import rig
 
 def check():
     game=DESKTOP/'我的世界'/'.minecraft'/'versions'/'鱼潮暗涌'
-    with ZipFile(DIST/OUT) as jar, ZipFile(DIST/rig.GUNPACK) as pack, ZipFile(game/'mods'/TARGET) as stock:
-        assert not jar.testzip() and not pack.testzip()
-        assert not any(n.startswith(('assets/tacz/','data/tacz/')) for n in jar.namelist()+pack.namelist())
-        clips=json.loads(pack.read('assets/klukailive/animations/h416_steel.animation.json'))['animations']
-        stats=json.loads(pack.read('data/klukailive/data/guns/h416_steel_data.json'))
+    with ZipFile(DIST/OUT) as jar, ZipFile(game/'mods'/TARGET) as stock:
+        assert not jar.testzip()
+        assert jar.getinfo(rig.GUNPACK).is_dir()
+        assert ('/'+rig.GUNPACK.rstrip('/')).encode() in jar.read('live/klukai/KlukaiLive.class')
+        assert not any(n.removeprefix(rig.GUNPACK).startswith(('assets/tacz/','data/tacz/')) for n in jar.namelist())
+        def read_pack(path):
+            return json.loads(jar.read(rig.GUNPACK+path))
+        assert read_pack('gunpack.meta.json')['namespace']=='klukailive'
+        assert read_pack('assets/klukailive/gunpack_info.json')['version']==rig.VERSION
+        assert read_pack('data/klukailive/recipes/gun/h416_steel.json')['result']['id']=='klukailive:h416_steel'
+        clips=read_pack('assets/klukailive/animations/h416_steel.animation.json')['animations']
+        stats=read_pack('data/klukailive/data/guns/h416_steel_data.json')
         assert stats['reload']['feed']['tactical']==1.82
         assert set(clips['shoot']['bones'])=={'416d_bolt'}
         assert clips['inspect']['animation_length']==motion.INSPECT_SEC
@@ -110,7 +117,7 @@ def check():
         print(w,h,'cross height',px[0,2],'px, peak-to-peak center drift',jump,'px')
         assert np.abs(px[:,:2]).max()<=.5
         assert np.linalg.norm(jump)<=px[:,2].min()/3
-    for f in [DIST/rig.GUNPACK,DIST/OUT,DIST/rig.MODEL]:
+    for f in [DIST/OUT,DIST/rig.MODEL]:
         with f.open('rb') as src:
             print(f.name,hashlib.file_digest(src,'sha256').hexdigest())
 

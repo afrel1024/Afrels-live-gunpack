@@ -4,21 +4,21 @@ license="MIT + NO CLAUDE (MITNC-1.0) for original code and documentation. Third-
 
 [[mods]]
 modId="klukailive"
-version="2.3.0"
+version="2.4.0"
 displayName="Klukai Live | 钢铁泪滴"
 displayTest="IGNORE_ALL_VERSION"
-description='''Client renderer for the independent Steel Teardrop H416 gun pack. Requires TaCZ 1.2.0-hotfix.'''
+description='''Independent Steel Teardrop H416 gun pack with automatic export and client renderer. Requires TaCZ 1.2.0-hotfix.'''
 
 [[dependencies.klukailive]]
 modId="minecraft"
 mandatory=true
 versionRange="[1.20.1]"
 ordering="NONE"
-side="CLIENT"
+side="BOTH"
 
 [[dependencies.klukailive]]
 modId="tacz"
 mandatory=true
 versionRange="[1.2.0-hotfix]"
 ordering="AFTER"
-side="CLIENT"
+side="BOTH"
