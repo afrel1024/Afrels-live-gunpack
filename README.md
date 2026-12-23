@@ -2,7 +2,7 @@
 
 **Afrel's-live-gunpack 2.10.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.0/Afrels-live-gunpack-2.10.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.10.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.0/Afrels-live-gunpack-2.10.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.10.0) · [构建与动画指南](KlukaiLive/README.md) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
 
 | 空仓检视 | 有弹检视 |
 | --- | --- |
@@ -11,8 +11,6 @@
 以上为 v7 模型离线渲染。[查看镜内准心](preview/v7-aim.png) · [查看换弹动作](preview/v7-reload.png)
 
 原 Klukai Live 更名为 **Afrel's-live-gunpack**。保留模组 ID `klukailive`、枪械 ID `klukailive:h416_steel` 和原配置。升级时只保留一个版本的 JAR。枪包内置 H416 的光影优化，默认跳过 Oculus 阴影阶段的枪模绘制，添加 JVM 参数 `-Dklukailive.castShadow=true` 可恢复枪械投影。
-
-使用 TaCZ Accel 1.3.6、Accelerated Rendering 1.0.17 和 Oculus 1.8.0 的玩家还可选装客户端补丁 [Afrel's-TaCZ-Optimizer](https://github.com/afrel1024/Afrels-TaCZ-Optimizer)。该补丁独立适配 TaCZ Accel 的 GPU 反馈路径，安装前请核对光影包。
 
 ## 动态贴图开关
 
@@ -41,6 +39,16 @@
 如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。
 
 弹药类型为 `tacz:556x45`。GitHub 的 Source code 压缩包用于查看源码。
+
+## 可选的客户端优化补丁
+
+[Afrel's-TaCZ-Optimizer](https://github.com/afrel1024/Afrels-TaCZ-Optimizer) 用于解决 TaCZ Accel 与 Accelerated Rendering 在开启光影时的顶点格式兼容问题。枪包可以独立使用，H416 的轻量网格、阴影优化和 F9 动态贴图开关均已内置。
+
+- **适配版本**为 TaCZ Accel 1.3.6、Accelerated Rendering 1.0.17 和 Oculus 1.8.0。默认适配的光影包是 `ComplementaryReimagined_r5.9.3.zip`。
+- **安装时**，退出游戏，将 [优化补丁 1.1.0 的 JAR](https://github.com/afrel1024/Afrels-TaCZ-Optimizer/releases/download/v1.1.0/Afrels-TaCZ-Optimizer-1.1.0.jar) 放入客户端的 `mods/` 目录。服务器无需安装。
+- **从旧版升级时**，先移出 `h416-accel-compat-*.jar`。两个版本共用模组 ID，不能同时安装。
+
+[查看其他光影包的设置方法与排查说明](https://github.com/afrel1024/Afrels-TaCZ-Optimizer#兼容范围与排查)
 
 ## 恢复 Blockbench 工程
 
