@@ -35,7 +35,11 @@ FPS = 60
 LIVE = {"abi_r10_tablet.png": 1, "abi_r10_body_small.png": 2, "abi_r10_action.png": 3}
 
 
-def compile_java(libs, tacz, work):
+def compile_java(libs, tacz, work, ar=None):
+    # Compile-only. The shader-pack bridge is never loaded without this mod.
+    ar = ar or tacz.with_name("acceleratedrendering-1.0.17-1.20.1-alpha.jar")
+    if not ar.is_file():
+        raise SystemExit("Pass --ar with the path to Accelerated Rendering 1.0.17 for Forge 1.20.1")
     deps = [
         f"forge-{FORGE}-client.jar", "client-1.20.1-20230612.114412-srg.jar",
         f"forge-{FORGE}-universal.jar", f"javafmllanguage-{FORGE}.jar",
@@ -55,7 +59,7 @@ def compile_java(libs, tacz, work):
     if hashlib.sha256(content).hexdigest() != "27a770dc7ce50500918bb8c3c0660c98290630ec796b5e3cf6b90f403b3033c6":
         raise RuntimeError("Unexpected JetBrains annotations download")
     ann.write_bytes(content)
-    cp = os.pathsep.join(str(s) for s in [tacz,ann] + [files[n] for n in deps])
+    cp = os.pathsep.join(str(s) for s in [tacz,ann,ar] + [files[n] for n in deps])
     java = sorted((HERE / "src").rglob("*.java"))
     subprocess.run(["javac", "-J-Duser.language=en", "-proc:none", "--release", "17", "-encoding", "UTF-8",
                     "-classpath", cp, "-d", str(work), *map(str, java)], check=True)
@@ -167,6 +171,7 @@ def main():
     args.add_argument("--instance", default="鱼潮暗涌")
     args.add_argument("--model", type=Path, default=DESKTOP/"klukai-hk416-v3.bbmodel")
     args.add_argument("--tacz", type=Path)
+    args.add_argument("--ar", type=Path, help="Compile-only Accelerated Rendering JAR")
     args.add_argument("--reuse-v7",action="store_true")
     cfg = args.parse_args()
     tacz = cfg.tacz or cfg.mc/"versions"/cfg.instance/"mods"/TARGET
@@ -177,7 +182,7 @@ def main():
             raise ValueError("TaCZ 1.2.0-hotfix is required")
         tmp = Path(stage)
         print("Compiling Java 17 against", tacz.name, "and Forge", FORGE, flush=True)
-        compile_java(cfg.mc/"libraries", tacz, tmp)
+        compile_java(cfg.mc/"libraries", tacz, tmp, cfg.ar)
         print("Reading", rig.MODEL if cfg.reuse_v7 else cfg.model.name, flush=True)
         if cfg.reuse_v7:
             v = json.loads((dist/rig.MODEL).read_bytes())

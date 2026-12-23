@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.tacz.guns.compat.oculus.OculusCompat;
 import java.io.IOException;
 import java.util.Objects;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -20,7 +19,7 @@ import org.joml.Matrix4f;
 /** One GPU copy per rigid batch, shared across guns using the same v7 model. */
 final class GpuMesh {
     private static final Logger LOG=LogManager.getLogger("KlukaiLive");
-    private static final boolean DISABLED=Boolean.getBoolean("klukailive.cpu");
+    static final boolean DISABLED=Boolean.getBoolean("klukailive.cpu");
     private static final VertexFormat ENTITY=DefaultVertexFormat.f_85812_;
     private static GpuMesh active;
     private final ShaderInstance shader;
@@ -65,7 +64,7 @@ final class GpuMesh {
 
     static GpuMesh acquire(ModelData data) {
         GpuMesh gpu=active;
-        if(gpu==null || !RenderSystem.isOnRenderThread() || OculusCompat.isUsingRenderPack()) return null;
+        if(gpu==null || !RenderSystem.isOnRenderThread()) return null;
         if(gpu.meshes==null) {
             try {
                 gpu.upload(data.batches);

@@ -6,6 +6,9 @@ import com.tacz.guns.client.model.BedrockGunModel;
 import com.tacz.guns.client.resource.pojo.model.BedrockModelPOJO;
 import com.tacz.guns.client.resource.pojo.model.BedrockVersion;
 import com.tacz.guns.util.RenderHelper;
+import com.tacz.guns.compat.ar.ARCompat;
+import com.tacz.guns.compat.oculus.OculusCompat;
+import org.apache.logging.log4j.LogManager;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -25,6 +28,8 @@ public final class LiveModel extends BedrockGunModel {
     private final Matrix4f[] matrix=new Matrix4f[PARTS];
     private final Matrix3f[] normal=new Matrix3f[PARTS];
     private final Vector3f point=new Vector3f(), direction=new Vector3f();
+    private static boolean bridgeFailed;
+    private static int lastShaderStatus=-1;
 
     public LiveModel(BedrockModelPOJO model,BedrockVersion version) {
         super(model,version);
@@ -80,11 +85,17 @@ public final class LiveModel extends BedrockGunModel {
                 data.transform(matrix[i].set(base),playback.pose,i);
                 matrix[i].normal(normal[i]);
             }
-            GpuMesh gpu=first ? GpuMesh.acquire(data) : null;
+            boolean shaders=OculusCompat.isUsingRenderPack();
+            GpuMesh gpu=first && !shaders ? GpuMesh.acquire(data) : null;
             if(gpu!=null) {
                 drawCached(gpu,data,arms,light,overlay,red,green,blue,alpha);
                 return;
             }
+            // Keep Oculus in control of its deferred hand and shadow passes.
+            // Animated batches still use their per-frame atlas offsets below.
+            boolean useAr=shaders && !GpuMesh.DISABLED && ARCompat.LOADED && !bridgeFailed;
+            int cached=0, fixed=0;
+            int tint=((int)(alpha*255)<<24)|((int)(red*255)<<16)|((int)(green*255)<<8)|(int)(blue*255);
             RenderType current=null;
             VertexConsumer out=null;
             for(ModelData.Batch batch:data.batches) {
@@ -96,11 +107,37 @@ public final class LiveModel extends BedrockGunModel {
                     out=buffers.m_6299_(current);
                 }
                 int channel=batch.channel();
+                if(channel==0 && shaders) {
+                    fixed++;
+                    if(useAr) {
+                        try {
+                            if(ShaderMeshes.submit(out,batch,matrix[part],normal[part],
+                                    part==RETICLE ? 0xF000F0 : light,overlay,tint)) {
+                                cached++;
+                                continue;
+                            }
+                        } catch(LinkageError | RuntimeException err) {
+                            bridgeFailed=true;
+                            useAr=false;
+                            LogManager.getLogger("KlukaiLive").warn(
+                                    "Klukai Live shader mesh bridge unavailable, reverting to CPU",err);
+                        }
+                    }
+                }
                 draw(out,batch.triangles(),matrix[part],normal[part],
                      playback.u[channel],playback.v[channel],channel!=0 || part==RETICLE ? 0xF000F0 : light,
                      overlay,red,green,blue,alpha);
             }
             if(current!=null) RenderHelper.endBatch(buffers,current);
+            if(first && shaders) {
+                int status=cached==0 ? 0 : cached==fixed ? 2 : 1;
+                if(lastShaderStatus!=status) {
+                    lastShaderStatus=status;
+                    LogManager.getLogger("KlukaiLive").info(
+                            "Klukai Live shader meshes: {}/{} static batches accelerated, source={}",
+                            cached,fixed,buffers.getClass().getSimpleName());
+                }
+            }
         } finally {
             stack.m_85849_();
         }

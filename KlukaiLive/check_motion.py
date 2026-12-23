@@ -25,6 +25,14 @@ def check():
         for key,count in [('PartPose',16),('PartNormal',9),('FrameUV',2),('PartColor',4),('LightOverlay',4)]:
             assert uniforms[key]==count and key in vertex and key.encode() in gpu, key
         assert 'UV0 + FrameUV' in vertex
+        # The Oculus path is optional. Keep all third-party AR types in its
+        # bridge so that clients without the mod can load the base renderer.
+        ar=b'com/github/argon4w/acceleratedrendering/'
+        assert ar in jar.read('live/klukai/ShaderMeshes.class')
+        for name in jar.namelist():
+            if name.endswith('.class') and name!='live/klukai/ShaderMeshes.class':
+                assert ar not in jar.read(name),name
+        assert not any(n.startswith(ar.decode()) for n in jar.namelist())
         assert jar.getinfo(rig.GUNPACK).is_dir()
         assert ('/'+rig.GUNPACK.rstrip('/')).encode() in jar.read('live/klukai/KlukaiLive.class')
         assert not any(n.removeprefix(rig.GUNPACK).startswith(('assets/tacz/','data/tacz/')) for n in jar.namelist())
