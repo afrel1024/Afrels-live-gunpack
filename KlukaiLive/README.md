@@ -1,10 +1,10 @@
-# 钢铁泪滴 · H416 ｜ Afrel's-live-gunpack 2.10.0
+# 钢铁泪滴 · H416 ｜ Afrel's-live-gunpack 2.10.1
 
-原 Klukai Live 的模组 ID、枪械 ID 和配置路径保持不变。2.10.0 默认在 Oculus 阴影阶段跳过 H416 枪模，持枪、开镜和检视继续使用原有网格。需要恢复枪械投影时，添加 JVM 参数 `-Dklukailive.castShadow=true`。日志里的 `shadow` 统计实际提交次数，`shadow_skipped` 统计跳过次数，均为每帧平均值。
+原 Klukai Live 的模组 ID、枪械 ID 和配置路径保持不变。2.10.1 默认在 Oculus 阴影阶段跳过 H416 枪模，持枪、开镜和检视继续使用原有网格。需要恢复枪械投影时，添加 JVM 参数 `-Dklukailive.castShadow=true`。日志里的 `shadow` 统计实际提交次数，`shadow_skipped` 统计跳过次数，均为每帧平均值。
 
 本版适用于 Minecraft 1.20.1、Forge 47.4.29 和 `tacz-forge-1.20.1-1.2.0-hotfix.jar`。TaCZ 枪械 ID 为 `klukailive:h416_steel`。钢铁泪滴有独立的索引、枪械属性、配方、背包图标和显示配置。默认 HK416D 仍然可以单独获取。
 
-[下载 2.10.0 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.0/Afrels-live-gunpack-2.10.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
+[下载 2.10.1 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.1/Afrels-live-gunpack-2.10.1-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
 
 ## 在游戏中使用
 
@@ -22,8 +22,8 @@
 
 [Afrel's-TaCZ-Optimizer](https://github.com/afrel1024/Afrels-TaCZ-Optimizer) 用于解决 TaCZ Accel 与 Accelerated Rendering 在开启光影时的顶点格式兼容问题。枪包可以独立使用，H416 的轻量网格、阴影优化和 F9 动态贴图开关均已内置。
 
-- **适配版本**为 TaCZ Accel 1.3.6、Accelerated Rendering 1.0.17 和 Oculus 1.8.0。默认适配的光影包是 `ComplementaryReimagined_r5.9.3.zip`。
-- **安装时**，退出游戏，将 [优化补丁 1.1.0 的 JAR](https://github.com/afrel1024/Afrels-TaCZ-Optimizer/releases/download/v1.1.0/Afrels-TaCZ-Optimizer-1.1.0.jar) 放入客户端的 `mods/` 目录。服务器无需安装。
+- **适配版本**为 TaCZ Accel 1.3.6（依赖 Quantified API 2.1.0 或以上）、Accelerated Rendering 1.0.17 和 Oculus 1.8.0。默认适配的光影包是 `ComplementaryReimagined_r5.9.3.zip`。
+- **安装时**，退出游戏，将 [优化补丁 1.1.1 的 JAR](https://github.com/afrel1024/Afrels-TaCZ-Optimizer/releases/download/v1.1.1/Afrels-TaCZ-Optimizer-1.1.1.jar) 放入客户端的 `mods/` 目录。服务器无需安装。
 - **从旧版升级时**，先移出 `h416-accel-compat-*.jar`。两个版本共用模组 ID，不能同时安装。
 
 [查看其他光影包的设置方法与排查说明](https://github.com/afrel1024/Afrels-TaCZ-Optimizer#兼容范围与排查)

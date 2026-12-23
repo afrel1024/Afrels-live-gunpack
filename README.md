@@ -1,8 +1,8 @@
 # Afrel's-live-gunpack ｜ 钢铁泪滴 · H416
 
-**Afrel's-live-gunpack 2.10.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
+**Afrel's-live-gunpack 2.10.1** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.0/Afrels-live-gunpack-2.10.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.10.0) · [构建与动画指南](KlukaiLive/README.md) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.1/Afrels-live-gunpack-2.10.1-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.10.1) · [构建与动画指南](KlukaiLive/README.md) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
 
 | 空仓检视 | 有弹检视 |
 | --- | --- |
@@ -33,7 +33,7 @@
 适配 **Minecraft 1.20.1、Forge 47.4.29、TaCZ 1.2.0-hotfix**。枪械 ID 为 `klukailive:h416_steel`，可与默认 HK416D 同时使用。固定瞄具提供 2.5 倍缩放，镜内有绿色十字和黑色分划。
 
 1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 `klukai-live-*.jar`、其他版本的同名模组 和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
-2. 将 [Afrel's-live-gunpack 2.10.0 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.0/Afrels-live-gunpack-2.10.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+2. 将 [Afrel's-live-gunpack 2.10.1 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.1/Afrels-live-gunpack-2.10.1-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
 3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
 如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。
@@ -44,8 +44,8 @@
 
 [Afrel's-TaCZ-Optimizer](https://github.com/afrel1024/Afrels-TaCZ-Optimizer) 用于解决 TaCZ Accel 与 Accelerated Rendering 在开启光影时的顶点格式兼容问题。枪包可以独立使用，H416 的轻量网格、阴影优化和 F9 动态贴图开关均已内置。
 
-- **适配版本**为 TaCZ Accel 1.3.6、Accelerated Rendering 1.0.17 和 Oculus 1.8.0。默认适配的光影包是 `ComplementaryReimagined_r5.9.3.zip`。
-- **安装时**，退出游戏，将 [优化补丁 1.1.0 的 JAR](https://github.com/afrel1024/Afrels-TaCZ-Optimizer/releases/download/v1.1.0/Afrels-TaCZ-Optimizer-1.1.0.jar) 放入客户端的 `mods/` 目录。服务器无需安装。
+- **适配版本**为 TaCZ Accel 1.3.6（依赖 Quantified API 2.1.0 或以上）、Accelerated Rendering 1.0.17 和 Oculus 1.8.0。默认适配的光影包是 `ComplementaryReimagined_r5.9.3.zip`。
+- **安装时**，退出游戏，将 [优化补丁 1.1.1 的 JAR](https://github.com/afrel1024/Afrels-TaCZ-Optimizer/releases/download/v1.1.1/Afrels-TaCZ-Optimizer-1.1.1.jar) 放入客户端的 `mods/` 目录。服务器无需安装。
 - **从旧版升级时**，先移出 `h416-accel-compat-*.jar`。两个版本共用模组 ID，不能同时安装。
 
 [查看其他光影包的设置方法与排查说明](https://github.com/afrel1024/Afrels-TaCZ-Optimizer#兼容范围与排查)
