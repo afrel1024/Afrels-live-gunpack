@@ -11,6 +11,7 @@ from io import BytesIO
 from PIL import Image
 import motion
 import rig
+import prune
 
 
 def check():
@@ -95,7 +96,10 @@ def check():
         assert np.isfinite(actual).all()
     empty=p.clips[1]
     handle=PARTS.index('charging_handle')
-    assert sum(len(v)//3 for part,tex,role,v in p.mesh if part==handle)==4342
+    mask=json.loads(prune.MASK.read_bytes())
+    for name,total,n in [('v7',167993,full_count),('v7_shader',55274,light_count)]:
+        assert n+sum(map(len,mask[name]['drops'].values()))==total
+    assert sum(len(v)//3 for part,tex,role,v in p.mesh if part==handle)==4336
     assert all((part==handle)==(tex==6) for part,tex,role,v in p.mesh)
     assert np.allclose(empty[:,2,:6],0) and empty[:,4,6].max()<.001
     assert np.allclose(empty[[0,-1],3,2],-1.43)
@@ -109,7 +113,12 @@ def check():
     assert motion.tablet_frame(4.05)==motion.tablet_frame(14.3)==336
     print('Pack and 60 Hz pose comparison OK',flush=True)
 
-    model=json.loads((DIST/rig.MODEL).read_bytes())
+    model=json.loads((DIST/prune.MODEL).read_bytes())
+    for mesh in model['elements']:
+        if mesh['type']!='mesh':
+            continue
+        assert mesh['vertices'].keys()=={k for f in mesh['faces'].values() for k in f['vertices']}
+        assert all(set(f['vertices'])==set(f['uv']) for f in mesh['faces'].values())
     ids={g['uuid']:g['name'] for g in model['groups']+model['elements']}
     animations={a['name']:a for a in model['animations']}
     for a in model['animations']:
@@ -160,7 +169,7 @@ def check():
         print(w,h,'cross height',px[0,2],'px, peak-to-peak center drift',jump,'px')
         assert np.abs(px[:,:2]).max()<=.5
         assert np.linalg.norm(jump)<=px[:,2].min()/3
-    for f in [DIST/OUT,DIST/rig.MODEL]:
+    for f in [DIST/OUT,DIST/prune.MODEL]:
         with f.open('rb') as src:
             print(f.name,hashlib.file_digest(src,'sha256').hexdigest())
 

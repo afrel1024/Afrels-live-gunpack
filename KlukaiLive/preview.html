@@ -42,7 +42,7 @@ footer{margin-top:18px;flex-wrap:wrap}output{min-width:10em;text-align:right}sma
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
-const durations={inspect:16.86668,empty:5.38338,reload:2.43333,shot:1.5,idle:1.5};
+const durations={inspect:16.70,empty:5.20,reload:2.40,shot:1.5,idle:1.5};
 let images, mode='inspect', time=0, playing=true, last=0, prev=-1, generation=0;
 async function load(file) {
  if(!file)return;
@@ -50,8 +50,7 @@ async function load(file) {
  el('msg').textContent='读取图集…';
  const maps={}, decoder=new TextDecoder();
  try {
-  // The local builder writes the original PNG entries without compression.
-  // Look up just these three files. No JAR code is loaded or executed.
+  // Read stored PNG entries only. No JAR code is loaded or executed.
   let pos=0;
   for(let entries=0;entries<200 && pos+30<file.size;entries++){
    const h=new DataView(await file.slice(pos,pos+30).arrayBuffer());
@@ -60,15 +59,16 @@ async function load(file) {
    const name=decoder.decode(await file.slice(pos+30,pos+30+u16(26)).arrayBuffer());
    const start=pos+30+u16(26)+u16(28);
    pos=start+u32(18);
-   const key=/^assets\/klukailive\/textures\/part_(2|24|25)\.png$/.exec(name)?.[1];
+   const key=name==='assets/klukailive/textures/tablet.png'?'tablet':
+     /^assets\/klukailive\/textures\/part_(2|24|25)\.png$/.exec(name)?.[1];
    if(key && u16(8)===0 && pos<=file.size && u32(18)<96*1024*1024)
      maps[key]=await createImageBitmap(file.slice(start,pos,'image/png'));
-   if(Object.keys(maps).length===3)break;
+   if(Object.keys(maps).length===4)break;
   }
   if(!maps[2]||!maps[24]||!maps[25])throw Error('请选用 dist 内的 klukai-live-*.jar。');
   if(token!==generation){Object.values(maps).forEach(x=>x.close());return}
   if(images)Object.values(images).forEach(x=>x.close());
-  images=maps;el('msg').textContent='';el('loaded').textContent='3 张图集 · 4 个区域';
+  images=maps;el('msg').textContent='';el('loaded').textContent=Object.keys(maps).length+' 张图集 · 4 个区域';
   el('viewer').hidden=false;el('drop').hidden=true;select('inspect');
  }catch(e){Object.values(maps).forEach(x=>x.close());el('msg').textContent='未能读取图集。'+e.message}
 }
@@ -83,24 +83,24 @@ function render(){
  const cell=Math.floor(time*24)%36;
  const shot=mode==='shot'&&time<0.6;
  const lit=shot?72+Math.min(35,Math.floor(time*60)):cell+(mode==='reload'?36:0);
- const on=mode==='inspect'&&time>=3.5&&time<15.9;
- const tablet=on?37+Math.min(291,Math.floor((time-3.5)*292/12.4)):-1;
+ const on=mode==='inspect'&&time>=4.16&&time<14.16;
+ const tablet=on?88+Math.min(240,Math.floor((time-4.16)*24.1)):-1;
  const key=[mode,cell,lit,tablet].join(',');
  if(prev!==key){
-  draw('portrait','fMain',images[2],16,32,cell);
+  draw('portrait','fMain',images[2],16,images.tablet?3:32,cell);
   draw('signature','fSig',images[25],6,6,cell);
   draw('status','fStatus',images[24],16,8,lit);
   el('state').textContent=shot?'射击':mode==='reload'?'换弹':'待机';
   el('tablet').hidden=!on;el('mask').hidden=on;
-  if(on)draw('tablet','fTablet',images[2],16,32,tablet,.127);
-  else el('fTablet').textContent=mode==='inspect'?'3.50 – 15.90 s':'隐藏';
+  if(on)draw('tablet','fTablet',images.tablet||images[2],16,images.tablet?17:32,images.tablet?tablet-80:tablet,.127);
+  else el('fTablet').textContent=mode==='inspect'?'4.16 – 14.16 s':'隐藏';
   prev=key;
  }
  el('time').value=time;
  el('readout').textContent=time.toFixed(2)+' / '+durations[mode].toFixed(2)+' s';
 }
 function select(name){
- mode=name;time=mode==='inspect'?3.5:0;last=performance.now();
+ mode=name;time=mode==='inspect'?4.16:0;last=performance.now();
  el('time').max=durations[mode];
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
  render();

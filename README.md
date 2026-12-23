@@ -1,8 +1,8 @@
 # 钢铁泪滴 · H416
 
-**Klukai Live 2.7.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
+**Klukai Live 2.8.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.7.0/klukai-live-2.7.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.7.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.8.0/klukai-live-2.8.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/klukai-hk416-history/releases/tag/v2.8.0) · [构建与动画指南](KlukaiLive/README.md) · [MIT + NO CLAUDE](LICENSE)
 
 | 空仓检视 | 有弹检视 |
 | --- | --- |
@@ -12,7 +12,8 @@
 
 ## 光影与 GPU 加速
 
-- **开光影时**，默认使用 55,274 个三角形的轻量网格。关闭光影时保留全部 167,993 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
+- **模型清理**按对象分别检查遮挡，仅删除隐藏候选面及失去引用的顶点。原网格清理 2,597 张三角面，光影轻量网格单独清理 878 张。后照门、镜座、透明镜片、手臂、准心和动态显示面均保留。保留面的坐标和 UV 沿用上一版。极窄缝隙和未采样的视角仍可能存在差异。
+- **开光影时**，默认使用 54,396 个三角形的轻量网格。关闭光影时使用 165,396 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
 - **动态贴图**保留原始分辨率和帧序。机匣角色屏与检视平板分开载入。原图集的 RGBA8 基础层为 256 MiB，拆分后机匣为 24 MiB，平板为 136 MiB。首次显示平板时可能出现加载停顿，之后贴图可继续驻留显存。
 - **对比帧率**时，保持第一人称视角、地点和光影设置不变，分别主手空手、持枪、开镜各停留 8 秒。在 `logs/latest.log` 搜索 `Klukai Live perf`。切换状态后跳过第 1 秒，每 4 秒汇总一次。主手空手为 `empty_main`，手持本枪为 `held`，开镜为 `ads`。菜单和暂停时不计入。
 - `frame_ms` 是平均每帧耗时，`submit_ms` 是本模组在渲染线程提交绘制的平均每帧耗时，不能用它直接推算 GPU 耗时。`free_vram_mib` 取自显卡驱动，不支持查询时显示 -1。
@@ -23,7 +24,7 @@
 适配 **Minecraft 1.20.1、Forge 47.4.29、TaCZ 1.2.0-hotfix**。枪械 ID 为 `klukailive:h416_steel`，可与默认 HK416D 同时使用。固定瞄具提供 2.5 倍缩放，镜内有绿色十字和黑色分划。
 
 1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 Klukai Live JAR 和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
-2. 将 [Klukai Live 2.7.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.7.0/klukai-live-2.7.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+2. 将 [Klukai Live 2.8.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.8.0/klukai-live-2.8.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
 3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
 如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。
@@ -35,10 +36,10 @@
 [下载 main 分支](https://github.com/afrel1024/klukai-hk416-history/archive/refs/heads/main.zip)并解压，或克隆仓库。打开仓库根目录，在终端运行以下命令。恢复工程只需 Python 3 标准库。
 
 ```powershell
-py restore.py klukai-hk416-v7
+py restore.py klukai-hk416-v8
 ```
 
-输出文件为 `restored/klukai-hk416-v7.bbmodel`。使用 Blockbench 5 时，请先安装 Cameras 并加载 [klukai_live.js](KlukaiLive/klukai_live.js)，再打开工程。按[第一人称预览说明](KlukaiLive/README.md#blockbench-5)查看开镜、开火、换弹和两种检视。
+输出文件为 `restored/klukai-hk416-v8.bbmodel`。使用 Blockbench 5 时，请先安装 Cameras 并加载 [klukai_live.js](KlukaiLive/klukai_live.js)，再打开工程。按[第一人称预览说明](KlukaiLive/README.md#blockbench-5)查看开镜、开火、换弹和两种检视。
 
 <details>
 <summary>历史版本与文件校验</summary>
@@ -46,6 +47,7 @@ py restore.py klukai-hk416-v7
 | 用途 | 命令 |
 | --- | --- |
 | 列出版本 | `py restore.py --list` |
+| 恢复清理前的 v7 | `py restore.py klukai-hk416-v7` |
 | 恢复 v6 | `py restore.py klukai-hk416-v6` |
 | 恢复早期拆件版 | `py restore.py klukai-hk416-organized-animated-parts-v2` |
 | 恢复全部工程 | `py restore.py --all` |

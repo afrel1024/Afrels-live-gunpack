@@ -113,7 +113,8 @@ class Preview:
             self.textures[i]=np.asarray(Image.open(BytesIO(png)).convert("RGBA"))
         return self.textures[i]
 
-    def frame(self,kind='idle',t=0,ads=0,dimensions=(864,486),transparent=False, shot=None):
+    def frame(self,kind='idle',t=0,ads=0,dimensions=(864,486),transparent=False, shot=None,
+              face_ids=False):
         h,w=dimensions[1],dimensions[0]
         out=np.zeros((h,w,4),np.uint8)
         depth=np.zeros((h,w))
@@ -133,12 +134,22 @@ class Preview:
         cam=rotation(pose[9,3:6]+[0,0,math.radians(1.6)*math.sin(math.pi*ads)**2])
         focal=h*.5/math.tan(math.radians(ads_fov(ads)/2))
         opened=ads>=rig.ADS_OPEN
+        offset=1
         for part,tex,role,vertices in self.mesh:
+            base=offset
+            offset+=len(vertices)//3
             if (part==7 and opened) or (part==8 and not opened) or (part in (5,6) and icon):
+                continue
+            if face_ids and tex in (1,3):
                 continue
             if part==4 and pose[4,6]<.01:
                 continue
             pt=vertices.copy()
+            if face_ids:
+                # Each triangle samples one unique flat colour. Setting the
+                # ID before clipping keeps both halves of split faces linked.
+                pt[:,3]=np.repeat((np.arange(base,offset)+.5)/self.ids.shape[1],3)
+                pt[:,4]=0
             xyz=pt[:,:3]
             xyz[:]=xyz @ rotation(pose[part,3:6]).T + self.pivot[part]+pose[part,:3]
             xyz[:]=xyz @ rotation(pose[0,3:6]).T + pose[0,:3]
@@ -160,18 +171,19 @@ class Preview:
                 z=xyz[:,2].copy()
                 px=w*.5-xyz[:,0]*focal/z
                 py=h*.5-xyz[:,1]*focal/z
-            if role in (1,2,3):
+            if not face_ids and role in (1,2,3):
                 f=int(t*24)%36
                 if role==3:
                     f+=72 if shot is not None else 36 if kind=='reload' else 0
                 nx,ny,row={1:(16,32,0),2:(6,6,4),3:(16,8,0)}[role]
                 pt[:,3:5]+=(f%nx/nx,(f//nx-row)/ny)
-            if role==4:
+            if not face_ids and role==4:
                 f=tablet_frame(t)
                 pt[:,3:5]+=(f%16/16,(f//16-4)/32)
             pt[:,0],pt[:,1],pt[:,2]=px,py,1/z
             pt[:,3:5]/=z[:,None]
-            raster(out,depth,pt.reshape(-1,3,5),self.texture(tex),role!=0 or part==8)
+            raster(out,depth,pt.reshape(-1,3,5),self.ids if face_ids else self.texture(tex),
+                   face_ids or role!=0 or part==8)
         return out
 
     def icons(self):

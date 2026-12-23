@@ -1,13 +1,13 @@
-# 钢铁泪滴 · H416 ｜ Klukai Live 2.7.0
+# 钢铁泪滴 · H416 ｜ Klukai Live 2.8.0
 
 本版适用于 Minecraft 1.20.1、Forge 47.4.29 和 `tacz-forge-1.20.1-1.2.0-hotfix.jar`。TaCZ 枪械 ID 为 `klukailive:h416_steel`。钢铁泪滴有独立的索引、枪械属性、配方、背包图标和显示配置。默认 HK416D 仍然可以单独获取。
 
-[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.7.0/klukai-live-2.7.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.8.0/klukai-live-2.8.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
 
 ## 在游戏中使用
 
 1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 Klukai Live JAR 和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
-2. 将 [Klukai Live 2.7.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.7.0/klukai-live-2.7.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+2. 将 [Klukai Live 2.8.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.8.0/klukai-live-2.8.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
 3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
 如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。
@@ -18,7 +18,8 @@
 
 ## 光影与 GPU 加速
 
-- **开光影时**，默认使用 55,274 个三角形的轻量网格。关闭光影时保留全部 167,993 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
+- **模型清理**按对象分别检查遮挡，仅删除隐藏候选面及失去引用的顶点。原网格清理 2,597 张三角面，光影轻量网格单独清理 878 张。后照门、镜座、透明镜片、手臂、准心和动态显示面均保留。保留面的坐标和 UV 沿用上一版。极窄缝隙和未采样的视角仍可能存在差异。
+- **开光影时**，默认使用 54,396 个三角形的轻量网格。关闭光影时使用 165,396 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
 - **动态贴图**保留原始分辨率和帧序。机匣角色屏与检视平板分开载入。原图集的 RGBA8 基础层为 256 MiB，拆分后机匣为 24 MiB，平板为 136 MiB。首次显示平板时可能出现加载停顿，之后贴图可继续驻留显存。
 - **对比帧率**时，保持第一人称视角、地点和光影设置不变，分别主手空手、持枪、开镜各停留 8 秒。在 `logs/latest.log` 搜索 `Klukai Live perf`。切换状态后跳过第 1 秒，每 4 秒汇总一次。主手空手为 `empty_main`，手持本枪为 `held`，开镜为 `ads`。菜单和暂停时不计入。
 - `frame_ms` 是平均每帧耗时，`submit_ms` 是本模组在渲染线程提交绘制的平均每帧耗时，不能用它直接推算 GPU 耗时。`free_vram_mib` 取自显卡驱动，不支持查询时显示 -1。
@@ -40,16 +41,20 @@
 - 开镜用时 0.24 秒。水平、竖直和纵深方向分别插值，中途侧倾最多 1.6°，到位回正。模型视野从 60° 过渡至 30°。世界视野按 2.5 倍缩放，具体角度受玩家视野设置影响。
 - 开镜进度达到 92.5% 时隐藏挡住镜筒的面片，显示绿色十字准心。左右粗横线外端的间距占镜内直径约 71%，中央细线连接上下镜缘，十字下方有分划及数字 4、6。刻度按截图绘制，未按游戏弹道标定。使用全画面缩放，镜内外没有两套独立渲染的世界画面。
 - 构建后可在浏览器打开 `dist/H416-ADS.html`，拖动进度查看 31 帧开镜过程。静态预览位于 `dist/preview/`。
-- [贴图预览](preview.html) 支持将当前 JAR 拖入页面，单独查看机匣主屏、签名条、状态灯和平板。机匣与平板共用 16×32 图集。检视的 4.16 至 14.16 秒按顺序播放第 88 至 328 帧，帧号从 0 起算。签名条和指示灯各用自己的图集。
+- [贴图预览](preview.html) 支持将当前 JAR 拖入页面，单独查看机匣主屏、签名条、状态灯和平板。Blockbench 中机匣与平板共用 16×32 图集，JAR 中分别存放为 3 行和 17 行。检视的 4.16 至 14.16 秒按顺序播放第 88 至 328 帧，帧号从 0 起算。签名条和指示灯各用自己的图集。
 
 ## Blockbench 5
 
 1. 在插件列表中安装 [Cameras](https://github.com/JannisX11/blockbench-plugins/blob/master/plugins/cameras.js)，再从本地文件加载 [klukai_live.js](klukai_live.js)。先装插件再开工程，以保留相机类型和 FOV 轨道。
-2. 打开 恢复出的 `klukai-hk416-v7.bbmodel`。进入透视视图，选择「工具 → 钢铁泪滴 · 切换第一人称」。再点一次返回自由视角。
+2. 打开恢复出的 `klukai-hk416-v8.bbmodel`。进入透视视图，选择「工具 → 钢铁泪滴 · 切换第一人称」。再点一次返回自由视角。
 3. 在动画模式播放 `aim`、`aim_hold`、`aim_out`、`shoot`、`shoot_ads`、`reload`、`reload_empty`、`inspect_special`、`inspect_empty`。用 `camera` 组调整位移和旋转，用 `H416_POV` 编辑 FOV。相机辅助模型默认隐藏。`view` 组提供 `idle_view`、`iron_view` 和 `ocular_center` 参考点。
 4. 「工具 → 钢铁泪滴 · 查看识别结果」应显示 4 / 4。动态预览只修改预览缓冲，保存时保持静态 UV。
 
 ## 重建与历史
+
+在 Git 历史仓库根目录执行 `py restore.py klukai-hk416-v8`，可恢复当前工程。v8 在同一元素内移除了 2,597 张面及 2,709 个不再被引用的顶点。原始 v7 仍是生成两套网格的输入文件。
+
+`visibility.json` 分别保存原网格和光影网格的删除清单，构建前会验证几何指纹。清单从 2.7.0 的两份原始网格生成，常规构建无需重新计算。需要复查时，在本目录运行 `python -B prune.py <2.7.0的JAR路径>`，需要支持 OpenMP 的 G++ 及下文列出的 Python 依赖。检测按刚性元素分别从顶点、边和面内向多个方向发射射线，复查时不使用其他待删除的面作为遮挡物，再根据动作预览保留画面中出现的候选面和相邻面。不会合并 UV 接缝或改动骨骼和关键帧。
 
 在 Git 历史仓库根目录执行 `py restore.py klukai-hk416-v7`，可从分块存档恢复到 `restored/`，恢复工具会验证每一块和完整工程的 SHA-256。v6、v5、v4、v3、v2 与 1.x 源码保留在 Git 历史中。
 
@@ -67,7 +72,7 @@ py -B .\KlukaiLive\build.py --reuse-v7 --mc "D:\Minecraft\.minecraft" --instance
 
 构建器会在 `KlukaiLive/dist/` 中输出带内置枪包的 JAR。`--mc` 指向含 `libraries/` 和 `versions/` 的目录。默认从 `versions/<实例名>/mods/` 读取 TaCZ，也可用 `--tacz` 指定它的完整路径。
 
-维护旧工程时，可在本目录执行 `python -B build.py` 由桌面的 v3 重建。若要使用现有的 v7，将它放在 `dist/klukai-hk416-v7.bbmodel` 并使用 `python -B build.py --reuse-v7`。该选项保留现有工程。游戏里的开镜曲线和定位点仍取自 `rig.py`，修改时请同步。构建可选 `--mc`、`--instance`、`--model`、`--tacz`，输出到 `dist`，不会自动安装。
+维护旧工程时，可在本目录执行 `python -B build.py` 由桌面的 v3 重建。若要使用现有的 v7，将它放在 `dist/klukai-hk416-v7.bbmodel` 并使用 `python -B build.py --reuse-v7`。此选项保留输入 v7，并重新生成 v8，编辑过的 v8 请先另存。游戏里的开镜曲线和定位点仍取自 `rig.py`，修改时请同步。构建可选 `--mc`、`--instance`、`--model`、`--tacz`，输出到 `dist`，不会自动安装。
 
 需要支持 `--release 17` 的 JDK、本机 Minecraft 和 Forge 库、Python 3.11 以上及 NumPy、SciPy、Numba、Pillow。`check_motion.py` 默认读取桌面「我的世界」目录下的「鱼潮暗涌」实例。调整脚本中的实例路径后，运行 `python -B check_motion.py` 可检查工程、动作轨道、射击位移和声音依赖。安装 FFmpeg 或 imageio-ffmpeg 后，可用 `python -B movies.py` 重新生成四个 MP4。构建器从 Maven Central 读取 JetBrains annotations 并核对 SHA-256。生成光影网格还需要 Node.js 18 或更新版本。构建器在临时目录中读取 npm 的 meshoptimizer 0.25.0，校验 SHA-512 后使用其中的简化器，成品运行不依赖 Node.js。
 

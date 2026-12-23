@@ -12,6 +12,7 @@ import math
 import os
 from pathlib import Path
 import rig
+import prune
 from motion import make_v7
 from gunpack import build_pack
 from render import Preview
@@ -95,7 +96,7 @@ def make_curve(frames, name):
     return sample
 
 
-def geometry(v):
+def geometry(v, references=None):
     groups = {g["name"]: g for g in v["groups"]}
     meshes = {m["name"]: m for m in v["elements"]}
     animations = {a["name"]: a for a in v["animations"]}
@@ -130,7 +131,7 @@ def geometry(v):
         pivot = groups[PARTS[idx]]["origin"]
         offset = [a-b for a, b in zip(mesh["origin"], pivot)]
         vertices = {k: [v+d for v, d in zip(pt, offset)] for k, pt in mesh["vertices"].items()}
-        for face in mesh["faces"].values():
+        for face_id,face in mesh["faces"].items():
             keys = face["vertices"]
             tex = face["texture"]
             img = textures[tex]
@@ -153,6 +154,8 @@ def geometry(v):
                 l = math.hypot(*n)
                 if l < 1e-12:
                     continue
+                if references is not None:
+                    references[(idx,tex,role)].append((mesh,face_id))
                 batches[(idx,tex,role)].extend(tri.pack(*(q/l for q in n), *a, *b, *c))
     if counts != {1:85, 2:28, 3:48, 4:40}:
         raise ValueError(f"Expected v3 live surfaces, found {counts}")
@@ -219,8 +222,18 @@ def main():
         else:
             v = make_v7(json.loads(cfg.model.read_bytes()))
             (tmp/rig.MODEL).write_bytes(json_data(v))
-        data, used = geometry(v)
+        references = collections.defaultdict(list)
+        data, used = geometry(v, references)
         lod = shader_lod(data,tmp)
+        selections = json.loads(prune.MASK.read_bytes())
+        # The LOD has different connectivity and occluders. Prune independently
+        # after simplification, never resimplify a mesh with faces removed.
+        data = prune.apply(data,selections["v7"],v,references)
+        lod = prune.apply(lod,selections["v7_shader"])
+        del references
+        if geometry(v)[0]!=data:
+            raise ValueError("Cleaned Blockbench mesh and game geometry differ")
+        (tmp/prune.MODEL).write_bytes(json_data(v))
         metadata = json_data({"pack":{"pack_format":15,"description":"Klukai Live | Steel Teardrop H416 | 1.2.0-hotfix"}})
         preview = Preview(data,v)
         files = build_pack(src,v,preview.icons())
@@ -254,7 +267,7 @@ def main():
                     store_screen_pages(jar,image)
                 else:
                     jar.writestr(f"assets/klukailive/textures/part_{tex}.png", image, ZIP_STORED)
-        for name in [OUT, "H416-ADS.html", *([] if cfg.reuse_v7 else [rig.MODEL])]:
+        for name in [OUT, prune.MODEL, "H416-ADS.html", *([] if cfg.reuse_v7 else [rig.MODEL])]:
             (tmp/name).replace(dist/name)
             print(name, (dist/name).stat().st_size, "bytes")
         preview_dir = dist/"preview"
