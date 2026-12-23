@@ -194,6 +194,9 @@ def main():
             jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\r\nImplementation-Version: {rig.VERSION}\r\n\r\n")
             jar.writestr("pack.mcmeta", metadata)
             jar.write(HERE/"src/META-INF/mods.toml", "META-INF/mods.toml")
+            for asset in sorted((HERE/"src/assets").rglob("*")):
+                if asset.is_file():
+                    jar.write(asset, asset.relative_to(HERE/"src").as_posix())
             jar.write(HERE/"LICENSE", "LICENSE")
             # TaCZ looks up the pack directory itself with Class.getResource().
             files["license.txt"] = (HERE/"LICENSE").read_bytes()

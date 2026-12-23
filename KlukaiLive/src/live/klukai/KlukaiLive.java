@@ -16,6 +16,8 @@ public final class KlukaiLive {
 
     private static final class Client {
         static void register() {
+            net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get()
+                    .getModEventBus().addListener(GpuMesh::registerShader);
             com.tacz.guns.api.client.other.GunModelTypeManager
                     .registerModelType("klukai_live", LiveModel::new);
             System.getLogger("KlukaiLive").log(System.Logger.Level.INFO,

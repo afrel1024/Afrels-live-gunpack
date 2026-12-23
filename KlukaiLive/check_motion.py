@@ -15,6 +15,16 @@ def check():
     game=DESKTOP/'我的世界'/'.minecraft'/'versions'/'鱼潮暗涌'
     with ZipFile(DIST/OUT) as jar, ZipFile(game/'mods'/TARGET) as stock:
         assert not jar.testzip()
+        shader_root='assets/klukailive/shaders/core/'
+        program=json.loads(jar.read(shader_root+'live.json'))
+        assert program['vertex']=='klukailive:live'
+        assert program['attributes']==['Position','Color','UV0','UV1','UV2','Normal']
+        uniforms={u['name']:u['count'] for u in program['uniforms']}
+        vertex=jar.read(shader_root+'live.vsh').decode()
+        gpu=jar.read('live/klukai/GpuMesh.class')
+        for key,count in [('PartPose',16),('PartNormal',9),('FrameUV',2),('PartColor',4),('LightOverlay',4)]:
+            assert uniforms[key]==count and key in vertex and key.encode() in gpu, key
+        assert 'UV0 + FrameUV' in vertex
         assert jar.getinfo(rig.GUNPACK).is_dir()
         assert ('/'+rig.GUNPACK.rstrip('/')).encode() in jar.read('live/klukai/KlukaiLive.class')
         assert not any(n.removeprefix(rig.GUNPACK).startswith(('assets/tacz/','data/tacz/')) for n in jar.namelist())

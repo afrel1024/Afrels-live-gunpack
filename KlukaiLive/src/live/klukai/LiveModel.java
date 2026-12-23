@@ -34,8 +34,8 @@ public final class LiveModel extends BedrockGunModel {
         }
     }
 
-    // TaCZ's shorter overloads dispatch to this method. Use the supplied buffer
-    // source for both paths. The accelerated path must not cache moving screen UVs.
+    // TaCZ's shorter overloads dispatch here. The first-person pass is immediate.
+    // Other contexts retain TaCZ's buffer ordering, including deferred GUI draws.
     @Override public void render(PoseStack stack, ItemStack item, ItemDisplayContext context,
             RenderType type,int light,int overlay,float red,float green,float blue,float alpha,
             MultiBufferSource buffers) {
@@ -80,6 +80,11 @@ public final class LiveModel extends BedrockGunModel {
                 data.transform(matrix[i].set(base),playback.pose,i);
                 matrix[i].normal(normal[i]);
             }
+            GpuMesh gpu=first ? GpuMesh.acquire(data) : null;
+            if(gpu!=null) {
+                drawCached(gpu,data,arms,light,overlay,red,green,blue,alpha);
+                return;
+            }
             RenderType current=null;
             VertexConsumer out=null;
             for(ModelData.Batch batch:data.batches) {
@@ -98,6 +103,30 @@ public final class LiveModel extends BedrockGunModel {
             if(current!=null) RenderHelper.endBatch(buffers,current);
         } finally {
             stack.m_85849_();
+        }
+    }
+
+    private void drawCached(GpuMesh gpu,ModelData data,boolean arms,int light,int overlay,
+                            float red,float green,float blue,float alpha) {
+        gpu.begin(red,green,blue,alpha);
+        RenderType current=null;
+        try {
+            for(int i=0;i<data.batches.length;i++) {
+                ModelData.Batch batch=data.batches[i];
+                int part=batch.part();
+                if(!visible(part,arms)) continue;
+                if(current!=batch.material()) {
+                    if(current!=null) current.m_110188_();
+                    current=batch.material();
+                    current.m_110185_();
+                }
+                int c=batch.channel();
+                gpu.draw(i,matrix[part],normal[part],playback.u[c],playback.v[c],
+                        c!=0 || part==RETICLE ? 0xF000F0 : light,overlay);
+            }
+        } finally {
+            gpu.end();
+            if(current!=null) current.m_110188_();
         }
     }
 

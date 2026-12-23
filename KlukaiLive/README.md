@@ -1,13 +1,13 @@
-# 钢铁泪滴 · H416 ｜ Klukai Live 2.4.0
+# 钢铁泪滴 · H416 ｜ Klukai Live 2.5.0
 
 本版适用于 Minecraft 1.20.1、Forge 47.4.29 和 `tacz-forge-1.20.1-1.2.0-hotfix.jar`。TaCZ 枪械 ID 为 `klukailive:h416_steel`。钢铁泪滴有独立的索引、枪械属性、配方、背包图标和显示配置。默认 HK416D 仍然可以单独获取。
 
-[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.4.0/klukai-live-2.4.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.5.0/klukai-live-2.5.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [MIT + NO CLAUDE](LICENSE)
 
 ## 在游戏中使用
 
 1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 Klukai Live JAR 和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
-2. 将 [Klukai Live 2.4.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.4.0/klukai-live-2.4.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+2. 将 [Klukai Live 2.5.0 JAR](https://github.com/afrel1024/klukai-hk416-history/releases/download/v2.5.0/klukai-live-2.5.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
 3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
 如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。
@@ -15,6 +15,14 @@
 - 工作台配方沿用 HK416D，消耗 64 个铁锭、16 个金锭和 8 个石英。弹药是 `tacz:556x45`。外观为弹鼓，容量沿用默认 30 发。
 - 镜具和其他外观配件固定。装弹时检视可看到平板通话，完全空仓时检视可看到枪机动作。射击、换弹和两个检视动作均保留简化手臂。
 - 查错时在 `logs/latest.log` 搜索 `Klukai Live registered` 和 `Loaded klukailive:h416_steel v7`。前者表示模型类型已注册，后者表示已读取网格。如果列表里没有新枪，请先核对释放目录中是否存在 `gunpack.meta.json`，以及枪包是否已启用。如果看到 `Model unavailable`，请核对 JAR 和 TaCZ 版本。
+
+## 第一人称 GPU 加速
+
+2.5.0 会在首次持枪时把 40 批网格上传到显卡，资源重载后重新建立缓存。之后每次绘制只更新部件变换、光照和图集坐标。保留原始三角面、纹理分辨率和动画速度。平板、枪机、弹鼓和双臂仍可独立运动。
+
+- 关闭外部光影包，以第一人称持枪，在 `logs/latest.log` 中查找 `Klukai Live GPU ready` 确认缓存已建立。
+- Oculus 光影包开启时、第三人称和物品栏使用兼容绘制路径。若着色器加载或网格上传失败，也会使用兼容路径。遇到异常可临时添加 JVM 参数 `-Dklukailive.cpu=true`，重启后对比。
+- 比较帧率时，请在同一存档、分辨率、视距和位置分别测试空手、持枪、开镜和检视。首次加载和资源重载时的耗时应与稳定持枪时分开记录。
 
 ## 按参考视频调整的动作
 
