@@ -6,7 +6,9 @@ from pathlib import Path
 import numpy as np
 from build import PARTS, OUT, DESKTOP, TARGET, make_curve
 from movies import DIST, load_model
-from render import rotation
+from render import Preview, rotation
+from io import BytesIO
+from PIL import Image
 import motion
 import rig
 
@@ -55,7 +57,30 @@ def check():
                     assert float(sec)<motion.RELOAD_SEC
                     path=sound['effect'].split(':')[1]
                     assert 'assets/tacz/custom/tacz_default_gun/assets/tacz/tacz_sounds/'+path+'.ogg' in stock.namelist(),path
+        assert b'Klukai Live perf' in jar.read('live/klukai/FrameStats$Window.class')
+        light=Preview(jar.read('assets/klukailive/v7_shader.bin'),{'textures':[]})
+        for tex,height in [('part_2',768),('tablet',4352)]:
+            with Image.open(BytesIO(jar.read('assets/klukailive/textures/'+tex+'.png'))) as page:
+                assert page.size==(8192,height)
     p=load_model()
+    assert np.array_equal(p.pivot,light.pivot)
+    assert all(np.array_equal(a,b) for a,b in zip(p.clips,light.clips,strict=True))
+    for (part,tex,role,full),(p2,t2,r2,small) in zip(p.mesh,light.mesh,strict=True):
+        assert (part,tex,role)==(p2,t2,r2)
+        assert 0<len(small)<=len(full) and np.isfinite(small).all()
+        if role or tex in (1,3,16) or part in (5,6,8):
+            assert np.array_equal(full,small)
+        if role in (1,4):
+            v=full[:,4]*32-(0 if role==1 else 4)
+            assert v.min()>=0 and v.max()<1
+            for frame in (range(36) if role==1 else [*range(88,329),336]):
+                first,rows=(0,3) if role==1 else (5,17)
+                page_y=(v+frame//16-first)/rows
+                assert page_y.min()>=0 and page_y.max()<1
+                assert np.allclose((first+page_y*rows)*256,(frame//16+v)*256)
+    full_count,light_count=[sum(len(m[-1])//3 for m in model.mesh) for model in (p,light)]
+    assert 0<light_count<full_count*.4
+    print('Shader LOD, screen pages and preserved batches OK',full_count,light_count,flush=True)
     for i in [0,1,2]:
         t,tracks=motion.empty_motion() if i==1 else motion.motion(i==2)
         actual=p.clips[i]

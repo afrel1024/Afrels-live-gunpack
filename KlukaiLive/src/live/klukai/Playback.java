@@ -113,9 +113,9 @@ final class Playback {
         int state=loop;
         if (shot<0.60f) state=72+Math.min(35,(int)(shot*60));
         else if (action==RELOAD) state=36+(int)(age*24)%36;
-        cell(1,loop,16,32,0);
+        cell(1,loop,16,3,0);
         cell(2,loop,6,6,4);
         cell(3,state,16,8,0);
-        cell(4,frame,16,32,4);
+        cell(4,frame,16,17,5);
     }
 }

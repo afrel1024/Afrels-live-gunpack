@@ -1,5 +1,5 @@
 """Build a TaCZ 1.20.1 addon with an embedded gun pack from the v3 or v7 project.
-Only the compile-time annotations library is fetched, in a temporary directory.
+Compile-time dependencies are verified and kept in a temporary directory.
 """
 import argparse
 import base64
@@ -17,9 +17,11 @@ from gunpack import build_pack
 from render import Preview
 import struct
 import subprocess
+import tarfile
 import tempfile
 import urllib.request
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 DESKTOP = Path.home() / "Desktop"
@@ -48,6 +50,7 @@ def compile_java(libs, tacz, work, ar=None):
         "datafixerupper-6.0.8.jar", "brigadier-1.1.8.jar", "guava-31.1-jre.jar",
         "gson-2.10.1.jar", "fastutil-8.5.9.jar", "slf4j-api-2.0.1.jar",
         "log4j-api-2.19.0.jar", "commons-lang3-3.12.0.jar",
+        "lwjgl-3.3.1.jar", "lwjgl-opengl-3.3.1.jar",
     ]
     files = {f.name: f for f in libs.rglob("*.jar") if f.name in deps}
     missing = set(deps) - files.keys()
@@ -161,6 +164,33 @@ def geometry(v):
     return dst.getvalue(), sorted({k[1] for k in batches})
 
 
+def shader_lod(data, tmp):
+    url = "https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-0.25.0.tgz"
+    with urllib.request.urlopen(url, timeout=30) as res:
+        raw = res.read()
+    digest = "ewwuAo3ujPZ7T3Y2oTkEoLlXvNOqnr0cjyAxfv5djXJqwD9QlxDDO0qGtsqB4Z9QUVvhruKXg9q/xfK9I5S1xQ=="
+    if base64.b64encode(hashlib.sha512(raw).digest()).decode() != digest:
+        raise RuntimeError("Unexpected meshoptimizer download")
+    module = tmp/"simplifier.mjs"
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tg:
+        module.write_bytes(tg.extractfile("package/meshopt_simplifier.module.js").read())
+    (tmp/"full.bin").write_bytes(data)
+    subprocess.run(["node", HERE/"shader_lod.mjs", module, tmp/"full.bin", tmp/"lod.bin"], check=True)
+    return (tmp/"lod.bin").read_bytes()
+
+
+def store_screen_pages(jar, image):
+    # Keep raw pixels, including alpha. Only rows used at runtime are packaged.
+    # Receiver 0..35, tablet 88..328 and its final standby frame 336.
+    with Image.open(io.BytesIO(image)) as sheet:
+        if sheet.size != (8192,8192):
+            raise ValueError("Unexpected v7 screen atlas")
+        for name, start, end in (("part_2",0,3), ("tablet",5,22)):
+            raw = io.BytesIO()
+            sheet.crop((0,start*256,8192,end*256)).save(raw,format="PNG",compress_level=3)
+            jar.writestr(f"assets/klukailive/textures/{name}.png", raw.getvalue(), ZIP_STORED)
+
+
 def json_data(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
 
@@ -190,6 +220,7 @@ def main():
             v = make_v7(json.loads(cfg.model.read_bytes()))
             (tmp/rig.MODEL).write_bytes(json_data(v))
         data, used = geometry(v)
+        lod = shader_lod(data,tmp)
         metadata = json_data({"pack":{"pack_format":15,"description":"Klukai Live | Steel Teardrop H416 | 1.2.0-hotfix"}})
         preview = Preview(data,v)
         files = build_pack(src,v,preview.icons())
@@ -214,11 +245,15 @@ def main():
             for path in tmp.rglob("*.class"):
                 jar.write(path, path.relative_to(tmp).as_posix())
             jar.writestr("assets/klukailive/v7.bin", data)
+            jar.writestr("assets/klukailive/v7_shader.bin", lod)
             for tex in used:
                 image = base64.b64decode(v["textures"][tex]["source"].split(",",1)[1], validate=True)
                 if image[:8] != b"\x89PNG\r\n\x1a\n":
                     raise ValueError("Texture is not an embedded PNG")
-                jar.writestr(f"assets/klukailive/textures/part_{tex}.png", image, ZIP_STORED)
+                if tex == 2:
+                    store_screen_pages(jar,image)
+                else:
+                    jar.writestr(f"assets/klukailive/textures/part_{tex}.png", image, ZIP_STORED)
         for name in [OUT, "H416-ADS.html", *([] if cfg.reuse_v7 else [rig.MODEL])]:
             (tmp/name).replace(dist/name)
             print(name, (dist/name).stat().st_size, "bytes")

@@ -23,6 +23,10 @@ public final class LiveModel extends BedrockGunModel {
     private static final class Lazy {
         static final ModelData DATA=ModelData.load();
     }
+    private static final class ShaderDetail {
+        static final ModelData DATA=ModelData.load("v7_shader");
+    }
+    private static final boolean FULL_MESH=Boolean.getBoolean("klukailive.fullMesh");
     private final Playback playback=new Playback();
     private final Matrix4f base=new Matrix4f();
     private final Matrix4f[] matrix=new Matrix4f[PARTS];
@@ -44,11 +48,14 @@ public final class LiveModel extends BedrockGunModel {
     @Override public void render(PoseStack stack, ItemStack item, ItemDisplayContext context,
             RenderType type,int light,int overlay,float red,float green,float blue,float alpha,
             MultiBufferSource buffers) {
-        ModelData data=Lazy.DATA;
+        boolean shaders=OculusCompat.isUsingRenderPack();
+        boolean reduced=shaders && !FULL_MESH && ShaderDetail.DATA!=null;
+        ModelData data=reduced ? ShaderDetail.DATA : Lazy.DATA;
         if (data==null || getRootNode()==null) {
             super.render(stack,item,context,type,light,overlay,red,green,blue,alpha,buffers);
             return;
         }
+        long start=System.nanoTime();
         if(buffers==null) buffers=RenderHelper.getBufferSource(context);
         boolean first=context.m_269069_();
         playback.update(data,item,first);
@@ -85,7 +92,6 @@ public final class LiveModel extends BedrockGunModel {
                 data.transform(matrix[i].set(base),playback.pose,i);
                 matrix[i].normal(normal[i]);
             }
-            boolean shaders=OculusCompat.isUsingRenderPack();
             GpuMesh gpu=first && !shaders ? GpuMesh.acquire(data) : null;
             if(gpu!=null) {
                 drawCached(gpu,data,arms,light,overlay,red,green,blue,alpha);
@@ -140,6 +146,8 @@ public final class LiveModel extends BedrockGunModel {
             }
         } finally {
             stack.m_85849_();
+            FrameStats.submitted(start,first,reduced,playback.openOptic,
+                    shaders && OculusCompat.isRenderShadow());
         }
     }
 

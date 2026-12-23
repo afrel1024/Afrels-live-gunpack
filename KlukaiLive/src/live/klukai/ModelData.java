@@ -40,19 +40,36 @@ final class ModelData {
         batches=new Batch[in.readInt()];
         for (int i=0;i<batches.length;i++) {
             int part=in.readInt(), tex=in.readInt(), channel=in.readInt(), count=in.readInt();
-            ResourceLocation id=ResourceLocation.fromNamespaceAndPath("klukailive","textures/part_"+tex+".png");
+            String file=channel==4 ? "tablet" : "part_"+tex;
+            ResourceLocation id=ResourceLocation.fromNamespaceAndPath("klukailive","textures/"+file+".png");
             RenderType material=(tex==1 || tex==3) ? RenderType.m_110473_(id) : RenderType.m_110458_(id);
-            batches[i]=new Batch(part,channel,material,floats(in,18*count));
+            float[] xyzuv=floats(in,18*count);
+            // The binary uses the original 16x32 sheet. Rebase V once for the
+            // two resident pages. Tablet authored base UV starts in row 4.
+            if(channel==1 || channel==4) {
+                if(tex!=2) throw new IOException("Unexpected screen material");
+                for(int j=0;j<xyzuv.length;j+=18) for(int v=j+7;v<j+18;v+=5)
+                    xyzuv[v]=pageV(channel,xyzuv[v]);
+            }
+            batches[i]=new Batch(part,channel,material,xyzuv);
         }
         if (in.read()!=-1) throw new IOException("Invalid Klukai mesh length");
     }
 
-    static ModelData load() {
-        try (InputStream src=ModelData.class.getResourceAsStream("/assets/klukailive/v7.bin")) {
-            if (src==null) throw new IOException("Missing /assets/klukailive/v7.bin");
+    static float pageV(int channel,float v) {
+        return channel==1 ? v*32/3 : (v*32-4)/17;
+    }
+
+    static ModelData load() { return load("v7"); }
+
+    static ModelData load(String name) {
+        try (InputStream src=ModelData.class.getResourceAsStream("/assets/klukailive/"+name+".bin")) {
+            if (src==null) throw new IOException("Missing "+name+".bin");
             ModelData data=new ModelData(new DataInputStream(new BufferedInputStream(src,131072)));
+            int count=0;
+            for(Batch b:data.batches) count+=b.triangles().length/18;
             System.getLogger("KlukaiLive").log(System.Logger.Level.INFO,
-                    "Loaded klukailive:h416_steel v7, "+data.batches.length+" mesh batches");
+                    "Loaded klukailive:h416_steel "+name+", "+data.batches.length+" mesh batches, "+count+" triangles");
             return data;
         } catch (IOException | RuntimeException err) {
             System.getLogger("KlukaiLive").log(System.Logger.Level.ERROR,

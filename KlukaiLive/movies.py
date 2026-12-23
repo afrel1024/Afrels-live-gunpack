@@ -16,13 +16,20 @@ from motion import INSPECT_SEC, RELOAD_SEC, EMPTY_SEC
 DIST=HERE/'dist'
 
 
-def load_model():
+def load_model(variant='v7'):
     with ZipFile(DIST/OUT) as jar:
-        data=jar.read('assets/klukailive/v7.bin')
+        data=jar.read(f'assets/klukailive/{variant}.bin')
         p=Preview(data,{'textures':[]})
         for tex in {x[1] for x in p.mesh}:
             png=jar.read(f'assets/klukailive/textures/part_{tex}.png')
             p.textures[tex]=np.asarray(Image.open(BytesIO(png)).convert('RGBA'))
+        # The authoring UVs use the original 32-row layout.
+        if p.textures[2].shape[0]==768:
+            screen=np.zeros((8192,8192,4),dtype=np.uint8)
+            screen[:768]=p.textures[2]
+            tablet=jar.read('assets/klukailive/textures/tablet.png')
+            screen[5*256:22*256]=np.asarray(Image.open(BytesIO(tablet)).convert('RGBA'))
+            p.textures[2]=screen
     return p
 
 
