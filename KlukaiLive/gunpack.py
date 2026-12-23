@@ -84,15 +84,15 @@ def build_pack(src, v, icons):
     root=f"assets/{NS}/"
     for name,obj in {
         "gunpack_info.json":{"version":VERSION,"name":"klukailive.pack.name","desc":"klukailive.pack.desc",
-            "authors":["Klukai Live"],"license":"MITNC-1.0 for original code and documentation. Third-party assets retain their respective terms.",
+            "authors":["afrel1024"],"license":"MITNC-1.0 for original code and documentation. Third-party assets retain their respective terms.",
             "logo":NS+":textures/gun/slot/h416_steel.png"},
         "display/guns/h416_steel_display.json":display,
         "ads_presets/h416_steel.json":ADS,
         "geo_models/gun/h416_steel_geo.json":geo,
         "animations/h416_steel.animation.json":animations,
-        "lang/zh_cn.json":{"klukailive.pack.name":"钢铁泪滴","klukailive.pack.desc":"可露凯 · H416",
+        "lang/zh_cn.json":{"klukailive.pack.name":"Afrel's-live-gunpack","klukailive.pack.desc":"可露凯 · H416",
             "klukailive.gun.steel.name":"钢铁泪滴 · H416","klukailive.gun.steel.desc":"可露凯联动外观 · 固定 2.5 倍瞄具"},
-        "lang/en_us.json":{"klukailive.pack.name":"Steel Teardrop","klukailive.pack.desc":"Klukai · H416",
+        "lang/en_us.json":{"klukailive.pack.name":"Afrel's-live-gunpack","klukailive.pack.desc":"Klukai · H416",
             "klukailive.gun.steel.name":"Steel Teardrop · H416","klukailive.gun.steel.desc":"Klukai · Fixed 2.5× optic"}
     }.items():
         files[root+name]=obj

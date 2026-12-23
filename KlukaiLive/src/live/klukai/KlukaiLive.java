@@ -22,8 +22,8 @@ public final class KlukaiLive {
             TextureOptions.register(context);
             com.tacz.guns.api.client.other.GunModelTypeManager
                     .registerModelType("klukai_live", LiveModel::new);
-            System.getLogger("KlukaiLive").log(System.Logger.Level.INFO,
-                    "Klukai Live registered for TaCZ 1.2.0-hotfix");
+            System.getLogger("Afrel's-live-gunpack").log(System.Logger.Level.INFO,
+                    "Afrel's-live-gunpack registered for TaCZ 1.2.0-hotfix");
         }
     }
 }

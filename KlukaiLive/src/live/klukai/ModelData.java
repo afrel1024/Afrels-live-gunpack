@@ -88,12 +88,12 @@ final class ModelData {
             ModelData data=new ModelData(new DataInputStream(new BufferedInputStream(src,131072)));
             int count=0;
             for(Batch b:data.batches) count+=b.triangles().length/18;
-            System.getLogger("KlukaiLive").log(System.Logger.Level.INFO,
+            System.getLogger("Afrel's-live-gunpack").log(System.Logger.Level.INFO,
                     "Loaded klukailive:h416_steel "+name+", "+data.batches.length+" mesh batches, "+count+" triangles");
             return data;
         } catch (IOException | RuntimeException err) {
-            System.getLogger("KlukaiLive").log(System.Logger.Level.ERROR,
-                    "Model unavailable. Check the Klukai Live client JAR version.",err);
+            System.getLogger("Afrel's-live-gunpack").log(System.Logger.Level.ERROR,
+                    "Model unavailable. Check the Afrel's-live-gunpack client JAR version.",err);
             return null;
         }
     }

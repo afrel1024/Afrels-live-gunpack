@@ -4,8 +4,10 @@ license="MIT + NO CLAUDE (MITNC-1.0) for original code and documentation. Third-
 
 [[mods]]
 modId="klukailive"
-version="2.9.0"
-displayName="Klukai Live | 钢铁泪滴"
+version="2.10.0"
+displayName="Afrel's-live-gunpack"
+displayURL="https://github.com/afrel1024/Afrels-live-gunpack"
+authors="afrel1024"
 displayTest="IGNORE_ALL_VERSION"
 description='''Independent Steel Teardrop H416 gun pack with automatic export and client renderer. Requires TaCZ 1.2.0-hotfix.'''
 

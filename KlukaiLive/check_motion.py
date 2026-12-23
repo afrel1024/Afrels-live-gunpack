@@ -16,7 +16,8 @@ import prune
 
 
 def check():
-    game=DESKTOP/'我的世界'/'.minecraft'/'versions'/'鱼潮暗涌'
+    import os
+    game=Path(os.environ.get('TACZ_INSTANCE', DESKTOP/'我的世界'/'.minecraft'/'versions'/'鱼潮暗涌-new'))
     with ZipFile(DIST/OUT) as jar, ZipFile(game/'mods'/TARGET) as stock:
         assert not jar.testzip()
         labels=[json.loads(jar.read('assets/klukailive/lang/'+lang+'.json')) for lang in ('en_us','zh_cn')]
@@ -65,7 +66,7 @@ def check():
                     assert float(sec)<motion.RELOAD_SEC
                     path=sound['effect'].split(':')[1]
                     assert 'assets/tacz/custom/tacz_default_gun/assets/tacz/tacz_sounds/'+path+'.ogg' in stock.namelist(),path
-        assert b'Klukai Live perf' in jar.read('live/klukai/FrameStats$Window.class')
+        assert b"Afrel's-live-gunpack perf" in jar.read('live/klukai/FrameStats$Window.class')
         light=Preview(jar.read('assets/klukailive/v7_shader.bin'),{'textures':[]})
         for tex,height in [('part_2',768),('tablet',4352)]:
             with Image.open(BytesIO(jar.read('assets/klukailive/textures/'+tex+'.png'))) as page:

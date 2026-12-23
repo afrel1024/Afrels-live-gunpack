@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
 
 /** One GPU copy per rigid batch, shared across guns using the same v7 model. */
 final class GpuMesh {
-    private static final Logger LOG=LogManager.getLogger("KlukaiLive");
+    private static final Logger LOG=LogManager.getLogger("Afrel's-live-gunpack");
     static final boolean DISABLED=Boolean.getBoolean("klukailive.cpu");
     private static final VertexFormat ENTITY=DefaultVertexFormat.f_85812_;
     private static GpuMesh active;
@@ -41,7 +41,7 @@ final class GpuMesh {
 
     static void registerShader(RegisterShadersEvent event) {
         if(DISABLED) {
-            LOG.info("Klukai Live CPU rendering requested");
+            LOG.info("Afrel's-live-gunpack CPU rendering requested");
             return;
         }
         // Forge owns the shader. Only the vertex buffers belong to us.
@@ -54,11 +54,11 @@ final class GpuMesh {
                 try {
                     active=new GpuMesh(loaded);
                 } catch(RuntimeException ex) {
-                    LOG.warn("Klukai Live shader unavailable, using CPU rendering",ex);
+                    LOG.warn("Afrel's-live-gunpack shader unavailable, using CPU rendering",ex);
                 }
             });
         } catch(IOException | RuntimeException ex) {
-            LOG.warn("Klukai Live shader failed to load, using CPU rendering",ex);
+            LOG.warn("Afrel's-live-gunpack shader failed to load, using CPU rendering",ex);
         }
     }
 
@@ -71,7 +71,7 @@ final class GpuMesh {
             } catch(RuntimeException ex) {
                 gpu.release();
                 active=null;
-                LOG.warn("Klukai Live GPU upload failed, using CPU rendering",ex);
+                LOG.warn("Afrel's-live-gunpack GPU upload failed, using CPU rendering",ex);
                 return null;
             }
         }
@@ -110,7 +110,7 @@ final class GpuMesh {
         } finally {
             VertexBuffer.m_85931_();
         }
-        LOG.info("Klukai Live GPU ready: {} batches, {} triangles",size,triangles);
+        LOG.info("Afrel's-live-gunpack GPU ready: {} batches, {} triangles",size,triangles);
     }
 
     void begin(float r,float g,float b,float a) {

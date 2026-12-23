@@ -29,7 +29,7 @@ DESKTOP = Path.home() / "Desktop"
 TARGET = "tacz-forge-1.20.1-1.2.0-hotfix.jar"
 FORGE = "1.20.1-47.4.29"
 PACK = "assets/tacz/custom/tacz_default_gun/assets/tacz/"
-OUT = f"klukai-live-{rig.VERSION}-mc1.20.1-tacz1.2.0-hotfix.jar"
+OUT = f"Afrels-live-gunpack-{rig.VERSION}-mc1.20.1-tacz1.2.0-hotfix.jar"
 PARTS = ("root", "body_hd", "magazine", "bolt", "tablet", "lefthand_pos", "righthand_pos", "optic_fill", "reticle", "camera", "charging_handle")
 MESHES = ("", "body_hd_mesh", "magazine_mesh", "bolt_mesh", "tablet_mesh",
           "left_arm_preview", "right_arm_preview", "optic_fill_mesh", "reticle_mesh", "", "charging_handle_mesh")
@@ -216,7 +216,7 @@ def json_data(data):
 def main():
     args = argparse.ArgumentParser()
     args.add_argument("--mc", type=Path, default=DESKTOP/"我的世界"/".minecraft")
-    args.add_argument("--instance", default="鱼潮暗涌")
+    args.add_argument("--instance", default="鱼潮暗涌-new")
     args.add_argument("--model", type=Path, default=DESKTOP/"klukai-hk416-v3.bbmodel")
     args.add_argument("--tacz", type=Path)
     args.add_argument("--ar", type=Path, help="Compile-only Accelerated Rendering JAR")
@@ -249,7 +249,7 @@ def main():
         if geometry(v)[0]!=data:
             raise ValueError("Cleaned Blockbench mesh and game geometry differ")
         (tmp/prune.MODEL).write_bytes(json_data(v))
-        metadata = json_data({"pack":{"pack_format":15,"description":"Klukai Live | Steel Teardrop H416 | 1.2.0-hotfix"}})
+        metadata = json_data({"pack":{"pack_format":15,"description":"Afrel's-live-gunpack | Steel Teardrop H416 | 1.2.0-hotfix"}})
         preview = Preview(data,v)
         files = build_pack(src,v,preview.icons())
         preview.sheets(tmp)

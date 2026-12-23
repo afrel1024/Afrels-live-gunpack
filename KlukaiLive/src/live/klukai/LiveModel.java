@@ -27,6 +27,7 @@ public final class LiveModel extends BedrockGunModel {
         static final ModelData DATA=ModelData.load("v7_shader");
     }
     private static final boolean FULL_MESH=Boolean.getBoolean("klukailive.fullMesh");
+    private static final boolean CAST_SHADOW=Boolean.getBoolean("klukailive.castShadow");
     private final Playback playback=new Playback();
     private final Matrix4f base=new Matrix4f();
     private final Matrix4f[] matrix=new Matrix4f[PARTS];
@@ -49,6 +50,13 @@ public final class LiveModel extends BedrockGunModel {
             RenderType type,int light,int overlay,float red,float green,float blue,float alpha,
             MultiBufferSource buffers) {
         boolean shaders=OculusCompat.isUsingRenderPack();
+        boolean shadow=shaders && OculusCompat.isRenderShadow();
+        // Skip this model only. Oculus still draws the player and the rest of the world.
+        // Do this before lazy mesh loading, animation, pose or buffer mutations.
+        if (shadow && !CAST_SHADOW) {
+            FrameStats.skippedShadow();
+            return;
+        }
         boolean reduced=shaders && !FULL_MESH && ShaderDetail.DATA!=null;
         ModelData data=reduced ? ShaderDetail.DATA : Lazy.DATA;
         if (data==null || getRootNode()==null) {
@@ -125,8 +133,8 @@ public final class LiveModel extends BedrockGunModel {
                         } catch(LinkageError | RuntimeException err) {
                             bridgeFailed=true;
                             useAr=false;
-                            LogManager.getLogger("KlukaiLive").warn(
-                                    "Klukai Live shader mesh bridge unavailable, reverting to CPU",err);
+                            LogManager.getLogger("Afrel's-live-gunpack").warn(
+                                    "Afrel's-live-gunpack shader mesh bridge unavailable, reverting to CPU",err);
                         }
                     }
                 }
@@ -139,15 +147,14 @@ public final class LiveModel extends BedrockGunModel {
                 int status=cached==0 ? 0 : cached==fixed ? 2 : 1;
                 if(lastShaderStatus!=status) {
                     lastShaderStatus=status;
-                    LogManager.getLogger("KlukaiLive").info(
-                            "Klukai Live shader meshes: {}/{} static batches accelerated, source={}",
+                    LogManager.getLogger("Afrel's-live-gunpack").info(
+                            "Afrel's-live-gunpack shader meshes: {}/{} static batches accelerated, source={}",
                             cached,fixed,buffers.getClass().getSimpleName());
                 }
             }
         } finally {
             stack.m_85849_();
-            FrameStats.submitted(start,first,reduced,playback.openOptic,
-                    shaders && OculusCompat.isRenderShadow());
+            FrameStats.submitted(start,first,reduced,playback.openOptic,shadow);
         }
     }
 

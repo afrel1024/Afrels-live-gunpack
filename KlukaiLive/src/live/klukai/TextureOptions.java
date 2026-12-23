@@ -75,7 +75,7 @@ final class TextureOptions {
                                : new String[]{"part_2","part_25","part_24","tablet"}) {
             mc.m_91097_().m_118513_(ResourceLocation.fromNamespaceAndPath("klukailive","textures/"+name+".png"));
         }
-        LogManager.getLogger("KlukaiLive").info("Klukai Live dynamicTextures={}",live);
+        LogManager.getLogger("Afrel's-live-gunpack").info("Afrel's-live-gunpack dynamicTextures={}",live);
     }
 
     private static final class Settings extends Screen {
