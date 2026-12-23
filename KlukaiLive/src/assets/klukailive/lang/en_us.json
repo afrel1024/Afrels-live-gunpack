@@ -1,0 +1,9 @@
+{
+  "key.categories.klukailive": "Klukai Live",
+  "key.klukailive.textures": "Toggle animated textures",
+  "klukailive.settings": "Steel Teardrop · H416",
+  "klukailive.textures.on": "Animated textures ON",
+  "klukailive.textures.off": "Animated textures OFF",
+  "klukailive.textures.hint": "Only the screens and lights change. Gun motions stay on.",
+  "klukailive.textures.key": "In-game shortcut  %s"
+}

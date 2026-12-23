@@ -1,5 +1,6 @@
 """Check the serialized tracks, rendered reticle, and original default pack references."""
 import json
+import base64
 import hashlib
 from zipfile import ZipFile
 from pathlib import Path
@@ -18,6 +19,12 @@ def check():
     game=DESKTOP/'我的世界'/'.minecraft'/'versions'/'鱼潮暗涌'
     with ZipFile(DIST/OUT) as jar, ZipFile(game/'mods'/TARGET) as stock:
         assert not jar.testzip()
+        labels=[json.loads(jar.read('assets/klukailive/lang/'+lang+'.json')) for lang in ('en_us','zh_cn')]
+        assert labels[0].keys()==labels[1].keys()
+        assert 'key.klukailive.textures' in labels[1]
+        assert b'dynamicTextures' in jar.read('live/klukai/TextureOptions.class')
+        assert 'live/klukai/TextureOptions$Settings.class' in jar.namelist()
+        frames={i:jar.read(f'assets/klukailive/textures/still_{i}.png') for i in range(1,5)}
         shader_root='assets/klukailive/shaders/core/'
         program=json.loads(jar.read(shader_root+'live.json'))
         assert program['vertex']=='klukailive:live'
@@ -114,6 +121,13 @@ def check():
     print('Pack and 60 Hz pose comparison OK',flush=True)
 
     model=json.loads((DIST/prune.MODEL).read_bytes())
+    for channel,tex,box in [(1,2,(0,0,512,256)),(4,2,(0,1024,512,1280)),
+                            (2,25,(0,0,342,86)),(3,24,(0,0,344,344))]:
+        raw=base64.b64decode(model['textures'][tex]['source'].split(',',1)[1])
+        with Image.open(BytesIO(raw)) as page,Image.open(BytesIO(frames[channel])) as still:
+            orig=page.crop(box)
+            assert orig.size==still.size and orig.convert('RGBA').tobytes()==still.convert('RGBA').tobytes()
+    print('Four static images and toggle resources OK',flush=True)
     for mesh in model['elements']:
         if mesh['type']!='mesh':
             continue

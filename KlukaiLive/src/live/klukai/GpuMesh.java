@@ -67,7 +67,7 @@ final class GpuMesh {
         if(gpu==null || !RenderSystem.isOnRenderThread()) return null;
         if(gpu.meshes==null) {
             try {
-                gpu.upload(data.batches);
+                gpu.upload(data);
             } catch(RuntimeException ex) {
                 gpu.release();
                 active=null;
@@ -83,15 +83,18 @@ final class GpuMesh {
         meshes=null;
     }
 
-    private void upload(ModelData.Batch[] batches) {
+    private void upload(ModelData data) {
         // Reuse the same staging buffer for all materials. No lighting, pose
         // or frame coordinates are baked into the immutable vertex data.
         BufferBuilder staging=new BufferBuilder(409600);
-        meshes=new VertexBuffer[batches.length];
+        int size=data.batches.length;
+        meshes=new VertexBuffer[size*2];
         int triangles=0;
         try {
-            for(int k=0;k<batches.length;k++) {
-                float[] src=batches[k].triangles();
+            for(int k=0;k<meshes.length;k++) {
+                // Only the four small screens have another UV layout.
+                if(k>=size && data.batches[k-size]==data.stills[k-size]) continue;
+                float[] src=(k<size ? data.batches[k] : data.stills[k-size]).triangles();
                 staging.m_166779_(VertexFormat.Mode.TRIANGLES,ENTITY);
                 for(int i=0;i<src.length;i+=18) {
                     for(int j=i+3;j<i+18;j+=5) {
@@ -102,12 +105,12 @@ final class GpuMesh {
                 VertexBuffer mesh=meshes[k]=new VertexBuffer(VertexBuffer.Usage.STATIC);
                 mesh.m_85921_();
                 mesh.m_231221_(staging.m_231175_());
-                triangles+=src.length/18;
+                if(k<size) triangles+=src.length/18;
             }
         } finally {
             VertexBuffer.m_85931_();
         }
-        LOG.info("Klukai Live GPU ready: {} static batches, {} triangles",meshes.length,triangles);
+        LOG.info("Klukai Live GPU ready: {} batches, {} triangles",size,triangles);
     }
 
     void begin(float r,float g,float b,float a) {

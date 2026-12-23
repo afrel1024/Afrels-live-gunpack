@@ -36,7 +36,7 @@ final class FrameStats {
             String view=first ? (ads ? "ads" : "held") :
                     (mc.f_91074_.m_21205_().m_41619_() ? "empty_main" : "other");
             boolean pack=OculusCompat.isUsingRenderPack();
-            if(window.sample(System.nanoTime(),view,pack,lod,cost,draws,shadows)) {
+            if(window.sample(System.nanoTime(),view,pack,lod,TextureOptions.enabled(),cost,draws,shadows)) {
                 int free=GL.getCapabilities().GL_NVX_gpu_memory_info ?
                         GL11C.glGetInteger(NVXGPUMemoryInfo.GL_GPU_MEMORY_INFO_CURRENT_AVAILABLE_VIDMEM_NVX)/1024 : -1;
                 LogManager.getLogger("KlukaiLive").info(window.report(free));
@@ -51,14 +51,15 @@ final class FrameStats {
     // Submission time is render-thread wall time, not a GPU timer.
     static final class Window {
         private String mode;
-        private boolean shaders,reduced;
+        private boolean shaders,reduced,dynamic;
         private long warm, begin, end, submit, calls, shadowCalls;
         private int frames;
 
         void reset() { mode=null; }
 
-        boolean sample(long now,String view,boolean pack,boolean low,long ns,int renders,int shadow) {
-            if(!view.equals(mode) || pack!=shaders || low!=reduced) {
+        boolean sample(long now,String view,boolean pack,boolean low,boolean moving,long ns,int renders,int shadow) {
+            if(!view.equals(mode) || pack!=shaders || low!=reduced || moving!=dynamic) {
+                dynamic=moving;
                 mode=view;
                 shaders=pack;
                 reduced=low;
@@ -82,8 +83,8 @@ final class FrameStats {
 
         String report(int free) {
             return String.format(Locale.ROOT,
-                "Klukai Live perf view=%s shaders=%s mesh=%s fps=%.1f frame_ms=%.2f submit_ms=%.3f calls=%.2f shadow=%.2f free_vram_mib=%d",
-                mode,shaders,mode.equals("held") || mode.equals("ads") ? (reduced ? "lod" : "full") : "-",
+                "Klukai Live perf view=%s shaders=%s dynamicTextures=%s mesh=%s fps=%.1f frame_ms=%.2f submit_ms=%.3f calls=%.2f shadow=%.2f free_vram_mib=%d",
+                mode,shaders,dynamic,mode.equals("held") || mode.equals("ads") ? (reduced ? "lod" : "full") : "-",
                 frames*1e9/(end-begin),(end-begin)*1e-6/frames,submit*1e-6/frames,
                 calls/(double)frames,shadowCalls/(double)frames,free);
         }

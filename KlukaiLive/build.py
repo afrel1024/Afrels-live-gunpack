@@ -52,6 +52,7 @@ def compile_java(libs, tacz, work, ar=None):
         "gson-2.10.1.jar", "fastutil-8.5.9.jar", "slf4j-api-2.0.1.jar",
         "log4j-api-2.19.0.jar", "commons-lang3-3.12.0.jar",
         "lwjgl-3.3.1.jar", "lwjgl-opengl-3.3.1.jar",
+        "lwjgl-glfw-3.3.1.jar", "core-3.6.7.jar",
     ]
     files = {f.name: f for f in libs.rglob("*.jar") if f.name in deps}
     missing = set(deps) - files.keys()
@@ -182,6 +183,20 @@ def shader_lod(data, tmp):
     return (tmp/"lod.bin").read_bytes()
 
 
+def store_stills(jar, tex, image):
+    # Lossless frame extraction from the original v7 pixels. The tablet uses
+    # the first cell of row five, outside the two animated pages in the jar.
+    cells = {2: [(1,0,0,512,256),(4,0,1024,512,1280)],
+             24: [(3,0,0,344,344)], 25: [(2,0,0,342,86)]}
+    if tex not in cells:
+        return
+    with Image.open(io.BytesIO(image)) as sheet:
+        for channel,x,y,right,bottom in cells[tex]:
+            raw = io.BytesIO()
+            sheet.crop((x,y,right,bottom)).save(raw,format="PNG")
+            jar.writestr(f"assets/klukailive/textures/still_{channel}.png",raw.getvalue(),ZIP_STORED)
+
+
 def store_screen_pages(jar, image):
     # Keep raw pixels, including alpha. Only rows used at runtime are packaged.
     # Receiver 0..35, tablet 88..328 and its final standby frame 336.
@@ -263,6 +278,7 @@ def main():
                 image = base64.b64decode(v["textures"][tex]["source"].split(",",1)[1], validate=True)
                 if image[:8] != b"\x89PNG\r\n\x1a\n":
                     raise ValueError("Texture is not an embedded PNG")
+                store_stills(jar,tex,image)
                 if tex == 2:
                     store_screen_pages(jar,image)
                 else:

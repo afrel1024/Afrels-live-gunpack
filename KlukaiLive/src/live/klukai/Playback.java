@@ -16,7 +16,7 @@ final class Playback {
     private float age, duration, shot;
     private boolean emptyReload;
     float cant, lock, kick, rise;
-    boolean openOptic;
+    boolean openOptic, dynamic;
 
     private void observe(ObjectAnimationRunner runner) {
         if (runner==null) return;
@@ -105,6 +105,13 @@ final class Playback {
             }
         }
         for(int k=6;k<9;k++) pose[RETICLE*STRIDE+k]=1;
+        dynamic=TextureOptions.enabled();
+        if(!dynamic) {
+            // No animated offset may leak across the switch, even mid-inspect.
+            java.util.Arrays.fill(u,0);
+            java.util.Arrays.fill(v,0);
+            return;
+        }
         int frame=336;
         if (action==SPECIAL && age>=4.16f && age<14.16f) {
             frame=Math.min(328,88+(int)((age-4.16f)*24.1f));

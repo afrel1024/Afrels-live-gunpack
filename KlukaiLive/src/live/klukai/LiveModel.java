@@ -104,7 +104,7 @@ public final class LiveModel extends BedrockGunModel {
             int tint=((int)(alpha*255)<<24)|((int)(red*255)<<16)|((int)(green*255)<<8)|(int)(blue*255);
             RenderType current=null;
             VertexConsumer out=null;
-            for(ModelData.Batch batch:data.batches) {
+            for(ModelData.Batch batch:playback.dynamic ? data.batches : data.stills) {
                 int part=batch.part();
                 if(!visible(part,arms)) continue;
                 if(current!=batch.material()) {
@@ -156,8 +156,9 @@ public final class LiveModel extends BedrockGunModel {
         gpu.begin(red,green,blue,alpha);
         RenderType current=null;
         try {
-            for(int i=0;i<data.batches.length;i++) {
-                ModelData.Batch batch=data.batches[i];
+            ModelData.Batch[] batches=playback.dynamic ? data.batches : data.stills;
+            for(int i=0;i<batches.length;i++) {
+                ModelData.Batch batch=batches[i];
                 int part=batch.part();
                 if(!visible(part,arms)) continue;
                 if(current!=batch.material()) {
@@ -166,7 +167,8 @@ public final class LiveModel extends BedrockGunModel {
                     current.m_110185_();
                 }
                 int c=batch.channel();
-                gpu.draw(i,matrix[part],normal[part],playback.u[c],playback.v[c],
+                int index=playback.dynamic || c==0 ? i : i+batches.length;
+                gpu.draw(index,matrix[part],normal[part],playback.u[c],playback.v[c],
                         c!=0 || part==RETICLE ? 0xF000F0 : light,overlay);
             }
         } finally {
