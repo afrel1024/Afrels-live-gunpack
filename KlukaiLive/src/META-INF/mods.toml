@@ -4,7 +4,7 @@ license="MIT + NO CLAUDE (MITNC-1.0) for original code and documentation. Third-
 
 [[mods]]
 modId="klukailive"
-version="2.10.1"
+version="2.12.0"
 displayName="Afrel's-live-gunpack"
 displayURL="https://github.com/afrel1024/Afrels-live-gunpack"
 authors="afrel1024"
@@ -12,6 +12,7 @@ displayTest="IGNORE_ALL_VERSION"
 description='''钢铁泪滴 · H416，内置自动释放的 TaCZ 枪包。联机时客户端和服务端均需安装。
 必需：Minecraft 1.20.1、Forge 47.x、Java 17 或更高版本、TaCZ 1.2.0-hotfix。请保留 TaCZ 默认枪包。
 构建使用 Forge 47.4.29。客户端可选光影组合：Oculus 1.8.0、Accelerated Rendering 1.0.17-1.20.1-alpha。
+可编辑 config/klukailive/h416_steel_data.json，重启生效。
 无需安装 Afrel's-TaCZ-Optimizer。'''
 
 [features.klukailive]

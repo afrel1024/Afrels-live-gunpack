@@ -54,9 +54,17 @@ def check():
         assert read_pack('data/klukailive/recipes/gun/h416_steel.json')['result']['id']=='klukailive:h416_steel'
         clips=read_pack('assets/klukailive/animations/h416_steel.animation.json')['animations']
         stats=read_pack('data/klukailive/data/guns/h416_steel_data.json')
-        assert stats['reload']['feed']['tactical']==1.82
+        assert stats==json.loads((Path(__file__).resolve().parent/'config/h416_steel_data.json').read_text('utf-8-sig'))
         assert set(clips['shoot']['bones'])=={'416d_bolt'}
         assert clips['inspect']['animation_length']==motion.INSPECT_SEC
+        sounds=read_pack('assets/klukailive/display/guns/h416_steel_display.json')['sounds']
+        sound_dir='assets/klukailive/tacz_sounds/h416_steel/'
+        for cue in ('shoot','aim_in','aim_out','mag_out','mag_lower','mag_raise','mag_in'):
+            data=jar.read(rig.GUNPACK+sound_dir+cue+'.ogg')
+            assert data.startswith(b'OggS') and b'vorbis' in data[:80]
+        assert sounds['shoot']==sounds['silence']=='klukailive:h416_steel/shoot'
+        assert all(sounds[k].startswith('tacz:') for k in ('shoot_3p','silence_3p'))
+        assert b'AimSound' in jar.read('live/klukai/KlukaiLive$Client.class')
         for name,clip in clips.items():
             if name.startswith('inspect_empty'):
                 assert clip['animation_length']==motion.EMPTY_SEC
@@ -64,8 +72,13 @@ def check():
                 assert clip['animation_length']==motion.RELOAD_SEC
                 for sec,sound in clip['sound_effects'].items():
                     assert float(sec)<motion.RELOAD_SEC
-                    path=sound['effect'].split(':')[1]
-                    assert 'assets/tacz/custom/tacz_default_gun/assets/tacz/tacz_sounds/'+path+'.ogg' in stock.namelist(),path
+                    namespace,path=sound['effect'].split(':')
+                    if namespace=='klukailive':
+                        assert rig.GUNPACK+'assets/klukailive/tacz_sounds/'+path+'.ogg' in jar.namelist()
+                    else:
+                        assert namespace=='tacz' and 'empty' in name and float(sec)==1.82
+                        assert 'assets/tacz/custom/tacz_default_gun/assets/tacz/tacz_sounds/'+path+'.ogg' in stock.namelist(),path
+                assert len(clip['sound_effects'])==(5 if 'empty' in name else 4)
         assert b"Afrel's-live-gunpack perf" in jar.read('live/klukai/FrameStats$Window.class')
         light=Preview(jar.read('assets/klukailive/v7_shader.bin'),{'textures':[]})
         for tex,height in [('part_2',768),('tablet',4352)]:

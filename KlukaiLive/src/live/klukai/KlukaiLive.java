@@ -17,6 +17,7 @@ public final class KlukaiLive {
     private static final class Client {
         static void register() {
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(FrameStats::onFrame);
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(AimSound::tick);
             var context=net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get();
             context.getModEventBus().addListener(GpuMesh::registerShader);
             TextureOptions.register(context);

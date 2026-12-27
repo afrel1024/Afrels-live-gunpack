@@ -1,4 +1,5 @@
 """Build the v7 authoring file and the independent Steel Teardrop gun pack."""
+from pathlib import Path
 import base64
 import copy
 import json
@@ -10,7 +11,7 @@ import zlib
 
 NS = "klukailive"
 ID = NS + ":h416_steel"
-VERSION = "2.10.1"
+VERSION = "2.12.0"
 SCALE = 1.33
 ORIGIN = (0., 7., 6.575-1.12)
 LENS = (.00108, 3.03051, -.17898)
@@ -20,7 +21,8 @@ SLOPE = .209/(LENS[2]-EYE[2])
 FOV = 60.
 ZOOM_FOV = 30.
 ZOOM = 2.5
-ADS_TIME = .24
+GUN_DEFAULTS = Path(__file__).resolve().parent / "config/h416_steel_data.json"
+ADS_TIME = float(json.loads(GUN_DEFAULTS.read_text("utf-8-sig"))["aim_time"])
 ADS_OPEN = .925
 MODEL = 'klukai-hk416-v7.bbmodel'
 GUNPACK = 'assets/klukailive/custom/klukai_h416_steel/'

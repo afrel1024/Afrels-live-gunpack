@@ -1,8 +1,8 @@
 # Afrel's-live-gunpack ｜ 钢铁泪滴 · H416
 
-**Afrel's-live-gunpack 2.10.1** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
+**Afrel's-live-gunpack 2.12.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.1/Afrels-live-gunpack-2.10.1-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.10.1) · [构建与动画指南](KlukaiLive/README.md) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.0/Afrels-live-gunpack-2.12.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.12.0) · [构建与动画指南](KlukaiLive/README.md) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
 
 | 空仓检视 | 有弹检视 |
 | --- | --- |
@@ -11,6 +11,16 @@
 以上为 v7 模型离线渲染。[查看镜内准心](preview/v7-aim.png) · [查看换弹动作](preview/v7-reload.png)
 
 原 Klukai Live 更名为 **Afrel's-live-gunpack**。保留模组 ID `klukailive`、枪械 ID `klukailive:h416_steel` 和原配置。升级时只保留一个版本的 JAR。枪包内置 H416 的光影优化，默认跳过 Oculus 阴影阶段的枪模绘制，添加 JVM 参数 `-Dklukailive.castShadow=true` 可恢复枪械投影。
+
+第一人称开火、开镜、收镜和换弹使用七段降噪实录音效。拔匣和插匣声与弹鼓动作同步，空仓换弹保留枪机复位声。第三人称枪声沿用 TaCZ。
+
+## 自定义枪械数值
+
+首次启动后，编辑实例里的 `config/klukailive/h416_steel_data.json`，保存并重启即可生效。联机时请同步更新服务器配置。已有外部配置会保留，优先于 JAR 内置的默认值。
+
+默认弹量为 60 发，射速 943 RPM，基础伤害 23，爆头倍率 2。调整远距离伤害时，请同时检查 `bullet.extra_damage.damage_adjust`。[默认数值文件](KlukaiLive/config/h416_steel_data.json) · [配置与重置方法](KlukaiLive/README.md#自定义枪械数值)
+
+如果旧版直接修改过已释放的 `tacz/klukai_h416_steel/data/klukailive/data/guns/h416_steel_data.json`，请在升级前备份到枪包目录之外，再将改动迁移到外部配置。
 
 ## 动态贴图开关
 
@@ -32,8 +42,8 @@
 
 适配 **Minecraft 1.20.1、Forge 47.4.29、TaCZ 1.2.0-hotfix**。枪械 ID 为 `klukailive:h416_steel`，可与默认 HK416D 同时使用。固定瞄具提供 2.5 倍缩放，镜内有绿色十字和黑色分划。
 
-1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 `klukai-live-*.jar`、其他版本的同名模组 和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
-2. 将 [Afrel's-live-gunpack 2.10.1 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.10.1/Afrels-live-gunpack-2.10.1-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 `klukai-live-*.jar`、其他版本的同名模组和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
+2. 将 [Afrel's-live-gunpack 2.12.0 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.0/Afrels-live-gunpack-2.12.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
 3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
 如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。

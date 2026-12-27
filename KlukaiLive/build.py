@@ -47,7 +47,7 @@ def compile_java(libs, tacz, work, ar=None):
         f"forge-{FORGE}-client.jar", "client-1.20.1-20230612.114412-srg.jar",
         f"forge-{FORGE}-universal.jar", f"javafmllanguage-{FORGE}.jar",
         f"fmlloader-{FORGE}.jar", f"fmlcore-{FORGE}.jar", "mergetool-1.1.5-api.jar",
-        "eventbus-6.2.33.jar", "forgespi-7.0.1.jar", "joml-1.10.5.jar",
+        "mixin-0.8.5.jar", "eventbus-6.2.33.jar", "forgespi-7.0.1.jar", "joml-1.10.5.jar",
         "datafixerupper-6.0.8.jar", "brigadier-1.1.8.jar", "guava-31.1-jre.jar",
         "gson-2.10.1.jar", "fastutil-8.5.9.jar", "slf4j-api-2.0.1.jar",
         "log4j-api-2.19.0.jar", "commons-lang3-3.12.0.jar",
@@ -255,12 +255,13 @@ def main():
         preview.sheets(tmp)
         preview.player(tmp)
         with ZipFile(tmp/OUT, "w", ZIP_DEFLATED, compresslevel=4) as jar:
-            jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\r\nImplementation-Version: {rig.VERSION}\r\n\r\n")
+            jar.writestr("META-INF/MANIFEST.MF", f"Manifest-Version: 1.0\r\nMixinConfigs: klukailive.mixins.json\r\nImplementation-Version: {rig.VERSION}\r\n\r\n")
             jar.writestr("pack.mcmeta", metadata)
             jar.write(HERE/"src/META-INF/mods.toml", "META-INF/mods.toml")
             for asset in sorted((HERE/"src/assets").rglob("*")):
                 if asset.is_file():
                     jar.write(asset, asset.relative_to(HERE/"src").as_posix())
+            jar.write(HERE/"src/klukailive.mixins.json", "klukailive.mixins.json")
             jar.write(HERE/"LICENSE", "LICENSE")
             # TaCZ looks up the pack directory itself with Class.getResource().
             files["license.txt"] = (HERE/"LICENSE").read_bytes()

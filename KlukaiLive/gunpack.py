@@ -1,8 +1,8 @@
 """Generate a self-contained TaCZ gun definition with vanilla dependency references."""
 import json
 import re
-from motion import RELOAD_SEC
-from rig import (VERSION, NS, ID, ADS_TIME, ADS, IDLE, EYE, LENS, ZOOM, FOV, ZOOM_FOV, to_geo)
+from pathlib import Path
+from rig import (VERSION, NS, ID, GUN_DEFAULTS, ADS, IDLE, EYE, LENS, ZOOM, FOV, ZOOM_FOV, to_geo)
 
 BASE="assets/tacz/custom/tacz_default_gun/"
 
@@ -22,6 +22,9 @@ def build_pack(src, v, icons):
                    ads_preset=NS+":h416_steel",model_fov=FOV,zoom_model_fov=ZOOM_FOV,iron_zoom=ZOOM,
                    slot=NS+":gun/slot/h416_steel",hud=NS+":gun/hud/h416_steel")
     display.pop("lod",None)
+    # The recordings are close player sounds. Preserve TaCZ's distance-mixed 3P sounds.
+    audio_id = NS + ":h416_steel/"
+    display["sounds"].update(shoot=audio_id+"shoot", silence=audio_id+"shoot")
     # Only sockets and bones are needed. All actual surfaces use the v5 mesh.
     geo=asset("geo_models/gun/hk416a5_geo.json")
     geo0=geo["minecraft:geometry"][0]
@@ -49,13 +52,14 @@ def build_pack(src, v, icons):
         fields.clear()
         fields.update(animation_length=length,bones={"root":{"position":{"0.0":[0,0,0],str(length):[0,0,0]}}})
         if key=="reload":
-            fx=[(0,"raise"),(.23,"reload_fast_magout"),(1.42,"reload_magin_01"),
-                (1.77,"reload_magin_v2_01"),(2.09,"reload_end")]
+            # The first release click is 57 ms into mag_out. The latch is
+            # 168 ms into mag_in. Trigger them against DRUM in motion.py.
+            fx=[(.143,"mag_out"),(.545,"mag_lower"),(.987,"mag_raise"),(1.652,"mag_in")]
+            sounds={str(t):{"effect":audio_id+s} for t,s in fx}
             if "empty" in name:
-                fx[1]=(.23,"reload_empty_fast_magout")
-                fx[3]=(1.77,"reload_empty_magin_02")
-                fx.insert(4,(1.90,"reload_empty_fast_chamber"))
-            fields["sound_effects"]={str(t):{"effect":"tacz:hk416d/hk416d_"+s} for t,s in fx}
+                # Only the empty reload has a distinct bolt return at 1.88-2.01s.
+                sounds["1.82"]={"effect":"tacz:hk416d/hk416d_reload_empty_fast_chamber"}
+            fields["sound_effects"]=sounds
         camera=next(n for n in clip['animators'].values() if n['name']=='camera')
         keys={}
         for k in camera["keyframes"]:
@@ -67,19 +71,13 @@ def build_pack(src, v, icons):
     index=data("index/guns/hk416d.json")
     index.update(display=ID+"_display",data=ID+"_data",name="klukailive.gun.steel.name",
                  tooltip="klukailive.gun.steel.desc",sort=10)
-    gun=data("data/guns/hk416d_data.json")
-    # A second scope must not redirect the sight path away from the fixed optic.
-    for field in ("builtin_attachments","allow_attachment_types","exclusive_attachments",
-                  "extended_mag_ammo_amount","script","script_param"):
-        gun.pop(field,None)
-    gun["aim_time"]=ADS_TIME
-    gun["reload"]["feed"].update(tactical=1.82,empty=1.95)
-    gun["reload"]["cooldown"].update(tactical=round(RELOAD_SEC-.15,3),empty=round(RELOAD_SEC-.10,3))
+    gun_text=GUN_DEFAULTS.read_text("utf-8-sig")
+    if not isinstance(json.loads(gun_text),dict):
+        raise ValueError("Expected a gun data object in "+str(GUN_DEFAULTS))
     recipe=data("recipes/gun/hk416d.json")
     recipe["result"]={"type":"gun","id":ID}
     files={"gunpack.meta.json":{"namespace":NS},
            f"data/{NS}/index/guns/h416_steel.json":index,
-           f"data/{NS}/data/guns/h416_steel_data.json":gun,
            f"data/{NS}/recipes/gun/h416_steel.json":recipe}
     root=f"assets/{NS}/"
     for name,obj in {
@@ -99,5 +97,12 @@ def build_pack(src, v, icons):
     files={path:json.dumps(payload,ensure_ascii=False,indent=2,allow_nan=False).encode('utf8') for path,payload in files.items()}
     for key,blob in icons.items():
         files[root+"textures/gun/"+key+"/h416_steel.png"]=blob
+    files[f"data/{NS}/data/guns/h416_steel_data.json"]=gun_text.encode("utf-8")
+    audio_dir=Path(__file__).resolve().parent/"audio"/"h416_steel"
+    for cue in ("shoot","aim_in","aim_out","mag_out","mag_lower","mag_raise","mag_in"):
+        blob=(audio_dir/(cue+".ogg")).read_bytes()
+        if not blob.startswith(b"OggS") or b"vorbis" not in blob[:80]:
+            raise ValueError("Invalid Vorbis clip "+cue)
+        files[root+"tacz_sounds/h416_steel/"+cue+".ogg"]=blob
     files["icon.png"]=icons["slot"]
     return files

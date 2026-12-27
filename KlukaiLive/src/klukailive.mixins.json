@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "live.klukai.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "GunPackLoaderMixin"
+  ]
+}
