@@ -1,8 +1,10 @@
 # Afrel's-live-gunpack ｜ 钢铁泪滴 · H416
 
-**Afrel's-live-gunpack 2.12.0** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
+**Afrel's-live-gunpack 2.12.1** 为 TaCZ 添加一把独立的可露凯主题 H416。机匣上的角色屏、签名条和状态灯会随动作变化。装弹时按检视键可以接起平板通话，打空弹鼓和枪膛后再按检视键，会翻转枪身检查抛壳口并拉动拉机柄。
 
-[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.0/Afrels-live-gunpack-2.12.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.12.0) · [构建与动画指南](KlukaiLive/README.md) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
+[下载内置枪包的 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.1/Afrels-live-gunpack-2.12.1-mc1.20.1-tacz1.2.0-hotfix.jar) · [版本说明](https://github.com/afrel1024/Afrels-live-gunpack/releases/tag/v2.12.1) · [构建与动画指南](KlukaiLive/README.md) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
+
+2.12.1 修正了 X300 战术灯偏转 90° 的问题。灯座现已贴合护木侧导轨，KLUKAI 标志与按钮朝外。[查看修复前后对比](preview/X300-fit.png)
 
 | 空仓检视 | 有弹检视 |
 | --- | --- |
@@ -31,8 +33,8 @@
 
 ## 光影与 GPU 加速
 
-- **模型清理**按对象分别检查遮挡，仅删除隐藏候选面及失去引用的顶点。原网格清理 2,597 张三角面，光影轻量网格单独清理 878 张。后照门、镜座、透明镜片、手臂、准心和动态显示面均保留。保留面的坐标和 UV 沿用上一版。极窄缝隙和未采样的视角仍可能存在差异。
-- **开光影时**，默认使用 54,396 个三角形的轻量网格。关闭光影时使用 165,396 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
+- **模型清理**按对象分别检查遮挡，仅删除隐藏候选面及失去引用的顶点。原网格清理 2,601 张三角面，光影轻量网格单独清理 879 张。后照门、镜座、透明镜片、手臂、准心和动态显示面均保留。极窄缝隙和未采样的视角仍可能存在差异。
+- **开光影时**，默认使用 54,526 个三角形的轻量网格。关闭光影时使用 166,126 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
 - **动态贴图**保留原始分辨率和帧序。机匣角色屏与检视平板分开载入。原图集的 RGBA8 基础层为 256 MiB，拆分后机匣为 24 MiB，平板为 136 MiB。首次显示平板时可能出现加载停顿，之后贴图可继续驻留显存。
 - **对比帧率**时，保持第一人称视角、地点和光影设置不变，分别主手空手、持枪、开镜各停留 8 秒。在 `logs/latest.log` 搜索 `Afrel's-live-gunpack perf`。切换状态后跳过第 1 秒，每 4 秒汇总一次。主手空手为 `empty_main`，手持本枪为 `held`，开镜为 `ads`。菜单和暂停时不计入。
 - `frame_ms` 是平均每帧耗时，`submit_ms` 是本模组在渲染线程提交绘制的平均每帧耗时，不能用它直接推算 GPU 耗时。`free_vram_mib` 取自显卡驱动，不支持查询时显示 -1。
@@ -43,7 +45,7 @@
 适配 **Minecraft 1.20.1、Forge 47.4.29、TaCZ 1.2.0-hotfix**。枪械 ID 为 `klukailive:h416_steel`，可与默认 HK416D 同时使用。固定瞄具提供 2.5 倍缩放，镜内有绿色十字和黑色分划。
 
 1. 退出游戏或停止服务器。保留 TaCZ 和默认枪包。升级时移出旧版 `klukai-live-*.jar`、其他版本的同名模组和 `tacz/Klukai-H416-Steel-*.zip`，避免重复加载同一把枪。自改过的文件请先备份。
-2. 将 [Afrel's-live-gunpack 2.12.0 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.0/Afrels-live-gunpack-2.12.0-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
+2. 将 [Afrel's-live-gunpack 2.12.1 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.1/Afrels-live-gunpack-2.12.1-mc1.20.1-tacz1.2.0-hotfix.jar) 放入当前实例的 `mods/`。联机时客户端和服务端都安装这一份 JAR。
 3. 启动后 TaCZ 会自动将内置枪包释放到 `tacz/klukai_h416_steel/`。在创造模式搜索「钢铁泪滴」，或在 TaCZ 枪械工作台的步枪分类中找到它。
 
 如果没有生成目录，请检查实例的 `tacz/tacz-pre.toml` 中 `DefaultPackDebug = false`，然后重启。更新前请备份对释放目录的修改。卸载时先处理存档中的枪，再移出 JAR 和释放目录。

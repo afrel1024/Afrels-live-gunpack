@@ -15,6 +15,23 @@ import rig
 import prune
 
 
+def check_x300(model):
+    # The optic cut splits the lamp across two batches. Check their assembled
+    # rest pose against the rail in the actual packed geometry, including LOD.
+    def vertices(texture):
+        return np.vstack([p[:,:3]+model.pivot[part] for part,tex,_,p in model.mesh if tex==texture])
+    lamp,guard=vertices(7),vertices(10)
+    rail=guard[(guard[:,2]>5.5)&(guard[:,2]<7.06)&(guard[:,0]>.38)]
+    seat=rail[:,0].max()
+    def contact(points):
+        y=points[np.isclose(points[:,0],seat,rtol=0,atol=1.e-5),1]
+        assert y.size, 'Missing X300 contact with the side rail'
+        return y.min(),y.max()
+    np.testing.assert_allclose(contact(lamp),contact(rail),rtol=0,atol=.001)
+    np.testing.assert_allclose([lamp[:,2].min(),lamp[:,2].max()],[5.4833,7.06747],rtol=0,atol=.001)
+    assert lamp[:,0].max()>seat+.61, 'X300 must face outward from the rail'
+
+
 def check():
     import os
     game=Path(os.environ.get('TACZ_INSTANCE', DESKTOP/'我的世界'/'.minecraft'/'versions'/'鱼潮暗涌-new'))
@@ -85,6 +102,9 @@ def check():
             with Image.open(BytesIO(jar.read('assets/klukailive/textures/'+tex+'.png'))) as page:
                 assert page.size==(8192,height)
     p=load_model()
+    for model in (p,light):
+        check_x300(model)
+    print('X300 rail fit OK on both meshes',flush=True)
     assert np.array_equal(p.pivot,light.pivot)
     assert all(np.array_equal(a,b) for a,b in zip(p.clips,light.clips,strict=True))
     for (part,tex,role,full),(p2,t2,r2,small) in zip(p.mesh,light.mesh,strict=True):
@@ -118,7 +138,7 @@ def check():
     empty=p.clips[1]
     handle=PARTS.index('charging_handle')
     mask=json.loads(prune.MASK.read_bytes())
-    for name,total,n in [('v7',167993,full_count),('v7_shader',55274,light_count)]:
+    for name,total,n in [('v7',168727,full_count),('v7_shader',55405,light_count)]:
         assert n+sum(map(len,mask[name]['drops'].values()))==total
     assert sum(len(v)//3 for part,tex,role,v in p.mesh if part==handle)==4336
     assert all((part==handle)==(tex==6) for part,tex,role,v in p.mesh)

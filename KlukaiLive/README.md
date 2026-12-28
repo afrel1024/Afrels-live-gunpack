@@ -1,10 +1,12 @@
-# 钢铁泪滴 · H416 ｜ Afrel's-live-gunpack 2.12.0
+# 钢铁泪滴 · H416 ｜ Afrel's-live-gunpack 2.12.1
+
+2.12.1 修正了护木侧面 X300 战术灯的安装角度。灯座与侧导轨对齐，带 KLUKAI 标志和按钮的一面朝外。[查看修复前后对比](../preview/X300-fit.png)
 
 原 Klukai Live 的模组 ID、枪械 ID 和配置路径保持不变。默认在 Oculus 阴影阶段跳过 H416 枪模，持枪、开镜和检视继续使用原有网格。需要恢复枪械投影时，添加 JVM 参数 `-Dklukailive.castShadow=true`。日志里的 `shadow` 统计实际提交次数，`shadow_skipped` 统计跳过次数，均为每帧平均值。
 
 本版适用于 Minecraft 1.20.1、Forge 47.4.29 和 `tacz-forge-1.20.1-1.2.0-hotfix.jar`。TaCZ 枪械 ID 为 `klukailive:h416_steel`。钢铁泪滴有独立的索引、枪械属性、配方、背包图标和显示配置。默认 HK416D 仍然可以单独获取。
 
-[下载 2.12.0 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.0/Afrels-live-gunpack-2.12.0-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
+[下载 2.12.1 JAR](https://github.com/afrel1024/Afrels-live-gunpack/releases/download/v2.12.1/Afrels-live-gunpack-2.12.1-mc1.20.1-tacz1.2.0-hotfix.jar) · [从源码构建](#重建与历史) · [可选补丁 Afrel's-TaCZ-Optimizer](#可选的客户端优化补丁) · [MIT + NO CLAUDE](LICENSE)
 
 第一人称开火、开镜、收镜和换弹使用七段降噪实录音效。拔匣和插匣声与弹鼓动作同步，空仓换弹保留枪机复位声。第三人称枪声沿用 TaCZ。
 
@@ -14,7 +16,7 @@
 
 - 首次扫描已释放的枪包时自动生成配置。升级 JAR 时保留这份文件。请勿直接修改 `tacz/klukai_h416_steel/data/` 下的生成结果，下次扫描时会重新写入。
 - 可以使用完整配置，也可以只保留需要覆盖的字段，例如 `{"ammo_amount":60,"rpm":943}`。缺失字段使用当前 JAR 的默认值，数组需整段填写。调整 `bullet.damage` 时请同时核对 `bullet.extra_damage.damage_adjust` 的分段伤害。
-- 2.12.0 默认值为 60 发、943 RPM、基础伤害 23、爆头倍率 2。距离伤害表中，20、199 和 `infinite` 三个节点对应的伤害分别为 23、19.55 和 16.1。散布依次为站立 0.5、移动 0.7、潜行 0.4、趴下 0.3、瞄准 0.1。
+- 2.12.1 默认值为 60 发、943 RPM、基础伤害 23、爆头倍率 2。距离伤害表中，20、199 和 `infinite` 三个节点对应的伤害分别为 23、19.55 和 16.1。散布依次为站立 0.5、移动 0.7、潜行 0.4、趴下 0.3、瞄准 0.1。
 - 格式错误、未知字段或曲线时间顺序错误时，本次使用内置默认值并记录错误，保留原配置以便修正。要恢复默认值，先退出游戏，把外部文件改名备份，再启动。
 - 从源码构建时，[默认模板](config/h416_steel_data.json) 会打进 JAR。已有的实例配置优先于该模板。可在源码目录运行 `python -B check_balance.py "实例路径"`，在临时目录中检查配置的生成、覆盖和回退。
 
@@ -49,8 +51,8 @@
 
 ## 光影与 GPU 加速
 
-- **模型清理**按对象分别检查遮挡，仅删除隐藏候选面及失去引用的顶点。原网格清理 2,597 张三角面，光影轻量网格单独清理 878 张。后照门、镜座、透明镜片、手臂、准心和动态显示面均保留。保留面的坐标和 UV 沿用上一版。极窄缝隙和未采样的视角仍可能存在差异。
-- **开光影时**，默认使用 54,396 个三角形的轻量网格。关闭光影时使用 165,396 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
+- **模型清理**按对象分别检查遮挡，仅删除隐藏候选面及失去引用的顶点。原网格清理 2,601 张三角面，光影轻量网格单独清理 879 张。后照门、镜座、透明镜片、手臂、准心和动态显示面均保留。极窄缝隙和未采样的视角仍可能存在差异。
+- **开光影时**，默认使用 54,526 个三角形的轻量网格。关闭光影时使用 166,126 个三角形。准心、目镜、镜片、手臂和动态显示面均保留原网格。需要对比原模型时，可添加 JVM 参数 `-Dklukailive.fullMesh=true` 后重启。
 - **动态贴图**保留原始分辨率和帧序。机匣角色屏与检视平板分开载入。原图集的 RGBA8 基础层为 256 MiB，拆分后机匣为 24 MiB，平板为 136 MiB。首次显示平板时可能出现加载停顿，之后贴图可继续驻留显存。
 - **对比帧率**时，保持第一人称视角、地点和光影设置不变，分别主手空手、持枪、开镜各停留 8 秒。在 `logs/latest.log` 搜索 `Afrel's-live-gunpack perf`。切换状态后跳过第 1 秒，每 4 秒汇总一次。主手空手为 `empty_main`，手持本枪为 `held`，开镜为 `ads`。菜单和暂停时不计入。
 - `frame_ms` 是平均每帧耗时，`submit_ms` 是本模组在渲染线程提交绘制的平均每帧耗时，不能用它直接推算 GPU 耗时。`free_vram_mib` 取自显卡驱动，不支持查询时显示 -1。
@@ -83,20 +85,18 @@
 
 ## 重建与历史
 
-在 Git 历史仓库根目录执行 `py restore.py klukai-hk416-v8`，可恢复当前工程。v8 在同一元素内移除了 2,597 张面及 2,709 个不再被引用的顶点。原始 v7 仍是生成两套网格的输入文件。
+从 v3 构建时，构建器先校正 X300，再按开镜视野切分网格并生成 v7。v8 在此基础上移除了 2,601 张面及 2,687 个不再被引用的顶点。仅可对已校正的 v7 使用 `--reuse-v7`，此选项不会再次旋转战术灯。
 
-`visibility.json` 分别保存原网格和光影网格的删除清单，构建前会验证几何指纹。清单从 2.7.0 的两份原始网格生成，常规构建无需重新计算。需要复查时，在本目录运行 `python -B prune.py <2.7.0的JAR路径>`，需要支持 OpenMP 的 G++ 及下文列出的 Python 依赖。检测按刚性元素分别从顶点、边和面内向多个方向发射射线，复查时不使用其他待删除的面作为遮挡物，再根据动作预览保留画面中出现的候选面和相邻面。不会合并 UV 接缝或改动骨骼和关键帧。
+`visibility.json` 分别保存原网格和光影网格的删除清单，构建前会验证几何指纹。清单已按校正后的两份网格重新生成，常规构建无需重新计算。重新计算时，`prune.py` 需要含有清理前的 `assets/klukailive/v7.bin` 和 `v7_shader.bin` 的 ZIP，以及支持 OpenMP 的 G++ 和下文列出的 Python 依赖。检测按刚性元素分别从顶点、边和面内向多个方向发射射线，复查时不使用其他待删除的面作为遮挡物，再根据动作预览保留画面中出现的候选面和相邻面。不会合并 UV 接缝或改动骨骼和关键帧。
 
 在 Git 历史仓库根目录执行 `py restore.py klukai-hk416-v7`，可从分块存档恢复到 `restored/`，恢复工具会验证每一块和完整工程的 SHA-256。v6、v5、v4、v3、v2 与 1.x 源码保留在 Git 历史中。
 
-以下示例从仓库根目录运行。需要先安装 Minecraft 1.20.1、Forge 47.4.29 和指定版本的 TaCZ，并将路径与实例名改为本机的值。如果已经恢复过 v7，跳过第一行。复制前请确认 `dist/` 中没有需要保留的同名编辑稿。
+以下示例从仓库根目录运行。需要先安装 Minecraft 1.20.1、Forge 47.4.29 和指定版本的 TaCZ，并将 Minecraft 路径与实例名改为本机的值。构建前请确认 `dist/` 中没有需要保留的同名编辑稿。若已恢复此版本的 v3，可跳过第一行。
 
 ```powershell
-py restore.py klukai-hk416-v7
+py restore.py klukai-hk416-v3
 py -m pip install numpy scipy numba pillow
-New-Item -ItemType Directory -Path .\KlukaiLive\dist -Force
-Copy-Item -LiteralPath .\restored\klukai-hk416-v7.bbmodel -Destination .\KlukaiLive\dist\ -Confirm
-py -B .\KlukaiLive\build.py --reuse-v7 --mc "D:\Minecraft\.minecraft" --instance "我的实例"
+py -B .\KlukaiLive\build.py --model ".\restored\klukai-hk416-v3.bbmodel" --mc "D:\Minecraft\.minecraft" --instance "我的实例"
 ```
 
 编译光影加速接口时，构建器会在 TaCZ 所在目录查找 `acceleratedrendering-1.0.17-1.20.1-alpha.jar`。也可以用 `--ar` 指定该文件的完整路径。该依赖不会打包进成品。

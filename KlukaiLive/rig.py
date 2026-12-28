@@ -11,7 +11,7 @@ import zlib
 
 NS = "klukailive"
 ID = NS + ":h416_steel"
-VERSION = "2.12.0"
+VERSION = "2.12.1"
 SCALE = 1.33
 ORIGIN = (0., 7., 6.575-1.12)
 LENS = (.00108, 3.03051, -.17898)
@@ -216,6 +216,23 @@ def reticle(v, mesh):
     bar(0,-CROSS_HALF,0,CROSS_HALF,fine,1)
 
 
+def align_x300(v, body):
+    """Seat the v3 flashlight on the +X rail before clipping for ADS."""
+    texture, = (i for i,t in enumerate(v['textures']) if 'mi_wp_flashlight_x300_' in t['name'])
+    light = {k for f in body['faces'].values() if f['texture']==texture for k in f['vertices']}
+    vs = body['vertices']
+    if not light or any(k in light for f in body['faces'].values()
+                        if f['texture']!=texture for k in f['vertices']):
+        raise ValueError('Expected an independent X300 vertex set in body_hd_mesh')
+    # The original clamp opens down. Rotate -90 degrees about Z at its
+    # seating plane and match the side rail's outer face and centre line.
+    clamp_x, clamp_y = .50661, 1.74394
+    rail_x, rail_y = .52070, 1.72434
+    for key in light:
+        x,y,z = vs[key]
+        vs[key] = [rail_x + (y-clamp_y), rail_y - (x-clamp_x), z]
+
+
 def optics(v):
     root=(v['groups'][0],v['outliner'][0])
     # Keep the old hidden legacy mesh in v3 only. It would otherwise double both
@@ -226,7 +243,9 @@ def optics(v):
     v['groups'].remove(old)
     shade=new_mesh(v,'optic_fill_mesh')
     sight=new_mesh(v,'reticle_mesh')
-    partition(next(e for e in v['elements'] if e['name']=='body_hd_mesh'),shade)
+    body=next(e for e in v['elements'] if e['name']=='body_hd_mesh')
+    align_x300(v,body)
+    partition(body,shade)
     reticle(v,sight)
     attach(v,group(v,'optic_fill',(.285,LENS[1],-.14),root),shade)
     attach(v,group(v,'reticle',LENS,root),sight)
